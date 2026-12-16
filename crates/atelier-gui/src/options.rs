@@ -1,6 +1,7 @@
 //! 옵션: 가끔만 바꾸는 설정을 분류해 모은 화면. 검색하면 모든 분류에서 찾는다.
 
 use crate::app::{Action, App, Leave, Modal, PickTarget};
+use crate::app_update_ui::Check;
 use crate::dialogs::Pick;
 use crate::ollama_ui::OllamaAction;
 use crate::widgets;
@@ -326,7 +327,6 @@ const ROW_LABELS: &[&str] = &[
     "models.title",
     "options.about.author",
     "options.about.license",
-    "options.about.update",
     "options.about.version",
     "options.analysis.autostart",
     "options.analysis.backend",
@@ -698,7 +698,9 @@ impl App {
                                 widgets::reserve_label(ui, &i18n::text(key, &[]));
                             }
                             let mut page = Page::new(&state.search, state.group);
-                            options_about(ui, &mut page);
+                            if options_about(ui, &mut page, self.updater.check) {
+                                self.check_update(ui.ctx(), true);
+                            }
                             self.options_display(ui, &mut state, &mut page);
                             options_background(ui, &mut state, &mut page);
                             self.options_generation(ui, &mut state, &mut page);
@@ -2125,9 +2127,11 @@ fn about_icon(ctx: &egui::Context) -> egui::TextureHandle {
     texture
 }
 
-/// 정보: 앱 소개, 버전, 제작자 업데이트 확인(올린 곳이 정해지기 전이라 버튼은 조용히 비활성), 라이선스
-fn options_about(ui: &mut egui::Ui, page: &mut Page) {
+/// 정보: 앱 소개, 버전과 업데이트 확인, 제작자 업데이트 확인(올린 곳이 정해지기 전이라 버튼은 조용히 비활성), 라이선스
+/// 「업데이트 확인」을 눌렀으면 `true`
+fn options_about(ui: &mut egui::Ui, page: &mut Page, update: Check) -> bool {
     let group = Group::About;
+    let mut ask = false;
     // 머리 묶음. 소개 글은 검색에서 뺀다(ComfyUI를 찾을 때 섞이지 않게)
     page.item(
         ui,
@@ -2144,25 +2148,12 @@ fn options_about(ui: &mut egui::Ui, page: &mut Page) {
                 ui.add(egui::Label::new(name).selectable(false));
             });
             ui.add_space(f32::from(crate::look::GAP));
-            ui.scope(|ui| {
-                ui.set_max_width(OPTION_FIELD.min(ui.available_width()));
-                ui.add(
-                    egui::Label::new(t!("options.about.intro"))
-                        .selectable(false)
-                        .wrap(),
-                );
-            });
+            ui.add(
+                egui::Label::new(t!("options.about.intro"))
+                    .selectable(false)
+                    .wrap(),
+            );
             ui.add_space(14.0);
-        },
-    );
-    page.item(
-        ui,
-        group,
-        &["options.group.about", "options.about.version"],
-        |ui| {
-            row(ui, &t!("options.about.version"), |ui| {
-                ui.add(egui::Label::new(env!("CARGO_PKG_VERSION")).selectable(false));
-            });
         },
     );
     page.item(
@@ -2170,12 +2161,27 @@ fn options_about(ui: &mut egui::Ui, page: &mut Page) {
         group,
         &[
             "options.group.about",
-            "options.about.update",
+            "options.about.version",
             "options.about.update.button",
         ],
         |ui| {
-            row(ui, &t!("options.about.update"), |ui| {
-                ui.add_enabled(false, egui::Button::new(t!("options.about.update.button")));
+            row(ui, &t!("options.about.version"), |ui| {
+                ui.add(egui::Label::new(env!("CARGO_PKG_VERSION")).selectable(false));
+                ui.add_space(f32::from(crate::look::GAP));
+                let checking = update == Check::Checking;
+                let button = egui::Button::new(t!("options.about.update.button"));
+                if ui.add_enabled(!checking, button).clicked() {
+                    ask = true;
+                }
+                let result = match update {
+                    Check::Idle => None,
+                    Check::Checking => Some(t!("options.about.checking")),
+                    Check::Latest => Some(t!("options.about.latest")),
+                    Check::Failed => Some(t!("options.about.check_failed")),
+                };
+                if let Some(result) = result {
+                    ui.add(egui::Label::new(result).selectable(false));
+                }
             });
         },
     );
@@ -2201,6 +2207,7 @@ fn options_about(ui: &mut egui::Ui, page: &mut Page) {
             });
         },
     );
+    ask
 }
 
 #[cfg(test)]

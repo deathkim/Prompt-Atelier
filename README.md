@@ -3,7 +3,6 @@
 **한국어** | [English](README.en.md)
 
 하나의 화면에서 모든 프롬프트를 확인하면서 그림을 글로 그리는 Windows 앱입니다.
-
 작품마다 프롬프트와 생성 설정, 결과 그림을 함께 보관합니다. 그림 생성은 내 PC의 [ComfyUI](https://github.com/comfyanonymous/ComfyUI)가, 이미지 분석과 번역은 [Ollama](https://ollama.com) 같은 로컬 도구나 직접 고른 외부 서비스가 맡습니다.
 
 ![편집 화면](images/editor-ko.png)
@@ -197,7 +196,7 @@ ollama pull gemma4:e4b-it-qat
 | 결과 그림 | ComfyUI 출력 폴더의 `Atelier\<작품>\` |
 
 - **백업·이사:** 앱을 끈 뒤 `data\` 폴더와 결과 그림 폴더를 함께 복사합니다.
-- **새 버전:** 앱을 끄고 새 설치 파일을 실행하거나, 새 zip의 파일을 같은 폴더에 덮어씁니다. 둘 다 `data\`를 담고 있지 않아 그대로 남습니다.
+- **새 버전:** 앱을 켤 때 뜨는 창에서 「업데이트」를 누릅니다. 직접 하려면 앱을 끄고 새 설치 파일을 실행하거나, 새 zip의 파일을 같은 폴더에 덮어씁니다. 둘 다 `data\`를 담고 있지 않아 그대로 남습니다.
 - **삭제:** 작품과 그림을 지우면 파일은 휴지통으로 갑니다.
 - **제거:** 설치 파일로 설치했으면 Windows 설정의 앱 목록에서 제거합니다. 이때 `data\`를 지울지 묻습니다. zip은 앱 폴더를 지웁니다. 저장한 키가 있으면 Windows 자격 증명 관리자에서 `PromptAtelier/`로 시작하는 항목을 지웁니다. 알림을 쓴 적이 있으면 레지스트리 `HKCU\Software\Classes\AppUserModelId\PromptAtelier`가 남습니다. 결과 그림과 받은 모델은 따로 지워야 합니다.
 
@@ -211,6 +210,7 @@ ollama pull gemma4:e4b-it-qat
 | 모델 정보 받기 | CivitAI | 파일 해시와 모델 번호 |
 | CivitAI에 없는 모델 | CivArchive | 파일 해시만 |
 | 새 버전 확인 (누를 때만) | CivitAI | 모델 번호 |
+| 앱을 켤 때와 설정의 「업데이트 확인」 | GitHub | 새 버전 정보 요청. 「업데이트」를 누르면 설치 파일을 받습니다 |
 
 외부 분석 엔진을 고른 상태에서 분석을 누르면 확인 창 없이 전송합니다. API 키와 토큰은 Windows 자격 증명 관리자에 저장합니다. ChatGPT·Claude·Gemini는 직접 로그인한 CLI를 그대로 쓰며, 앱은 로그인 정보를 읽거나 저장하지 않습니다.
 

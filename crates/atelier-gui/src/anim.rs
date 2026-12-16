@@ -57,6 +57,21 @@ pub fn tween(ctx: &Context, id: Id, target: f32, duration: f32) -> f32 {
     value(&state)
 }
 
+/// `tween`의 값을 움직임 없이 `value`로 둔다. 다음 목표는 여기서 출발한다
+pub fn set(ctx: &Context, id: Id, value: f32) {
+    let start = ctx.input(|i| i.time) - 1000.0;
+    ctx.data_mut(|d| {
+        d.insert_temp(
+            id,
+            Tween {
+                from: value,
+                to: value,
+                start,
+            },
+        );
+    });
+}
+
 /// 점 세 개(「⋯」) 단추. 메뉴를 여는 데 쓴다.
 /// `glass`면 창 윗줄의 다른 원 단추(이전·다음·닫기)처럼 늘 유리 바탕이 있다.
 pub fn dots_button(ui: &mut egui::Ui, id_src: &str, glass: bool) -> egui::Response {
@@ -574,6 +589,8 @@ pub struct Tabs {
     pill_in_tab: bool,
     /// 고른 칸의 반응 id. 미끄러지는 알약이 그 칸의 올림 크기를 함께 따른다
     active_id: Option<Id>,
+    /// 고른 칸의 글자를 굵게 한다(메인 알약). 알약이 걸친 만큼 보통 글자와 겹쳐 바뀐다
+    weighted: bool,
 }
 
 /// 고른 칸(`key`)이 바뀔 때만 앞 자리에서 새 자리로 미끄러진다. 같은 칸이면 칸의 너비가 변해도
@@ -716,6 +733,7 @@ impl Tabs {
             first: None,
             pill_in_tab: false,
             active_id: None,
+            weighted: false,
         }
     }
 
@@ -729,6 +747,22 @@ impl Tabs {
         Tabs {
             neutral: true,
             ..Tabs::begin(ui, id_src)
+        }
+    }
+
+    /// 고른 칸의 글자를 굵게 하는 묶음으로 만든다
+    pub fn weighted(mut self) -> Tabs {
+        self.weighted = true;
+        self
+    }
+
+    /// 칸 너비를 잡는 글꼴. 굵어지는 묶음은 굵은 글 기준이라 고른 칸이 바뀌어도 너비가 그대로다
+    pub fn width_font(&self, ui: &egui::Ui) -> egui::FontId {
+        let font = egui::TextStyle::Button.resolve(ui.style());
+        if self.weighted {
+            crate::look::bold(font.size)
+        } else {
+            font
         }
     }
 
@@ -759,9 +793,14 @@ impl Tabs {
         let galley = ui
             .painter()
             .layout_no_wrap(text.to_owned(), font, Color32::PLACEHOLDER);
+        let heavy = self.weighted.then(|| {
+            ui.painter()
+                .layout_no_wrap(text.to_owned(), self.width_font(ui), Color32::PLACEHOLDER)
+        });
+        let width = heavy.as_ref().map_or(galley.size().x, |g| g.size().x);
         let padding = ui.spacing().button_padding;
         let size = vec2(
-            (galley.size().x + padding.x * 2.0).max(min_width),
+            (width + padding.x * 2.0).max(min_width),
             ui.spacing().interact_size.y,
         );
         let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
@@ -835,8 +874,22 @@ impl Tabs {
             readable_on(crate::theme::accent())
         };
         let color = normal.lerp_to_gamma(marked, cover.clamp(0.0, 1.0));
-        ui.painter()
-            .galley(rect.center() - galley.size() / 2.0, galley, color);
+        let place = |galley: &egui::Galley| rect.center() - galley.size() / 2.0;
+        match heavy {
+            Some(heavy) => {
+                // 가운데에서 둘 다 옅어져 글자가 흐려지지 않게 곡선으로 섞는다
+                let part = cover.clamp(0.0, 1.0);
+                if part < 1.0 {
+                    let color = color.gamma_multiply(1.0 - part * part);
+                    ui.painter().galley(place(&galley), galley, color);
+                }
+                if part > 0.0 {
+                    let color = color.gamma_multiply(1.0 - (1.0 - part) * (1.0 - part));
+                    ui.painter().galley(place(&heavy), heavy, color);
+                }
+            }
+            None => ui.painter().galley(place(&galley), galley, color),
+        }
         // 글자까지 그린 뒤에 불러야 글자도 배경과 함께 커진다
         if let Some(lift) = lift {
             if active && !resting {

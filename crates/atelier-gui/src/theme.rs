@@ -209,7 +209,10 @@ impl Look {
         egui::tv::enable(ctx);
         // 화면 위 회색 바탕 단추는 유리 표식으로 칠해 두고, 내보내기 직전에 유리로 바꾼다
         egui::tv::set_button_fill(ctx, Some(crate::glass::BUTTON));
+        egui::tv::set_tip_lines(ctx, crate::widgets::sentence_lines);
         ctx.all_styles_mut(|style| {
+            // 오른쪽에 자리가 있는데 짧게 접히지 않게 넓힌다. 창보다 넓어지지는 않는다
+            style.spacing.tooltip_width = crate::widgets::HELP_WIDTH;
             style.spacing.interact_size.y = 28.0;
             style.spacing.button_padding = egui::vec2(11.0, 4.0);
             style.spacing.item_spacing = egui::vec2(8.0, 6.0);

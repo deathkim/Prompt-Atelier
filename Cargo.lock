@@ -379,7 +379,7 @@ dependencies = [
 
 [[package]]
 name = "atelier-cli"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "atelier-core",
  "winresource",
@@ -387,7 +387,7 @@ dependencies = [
 
 [[package]]
 name = "atelier-core"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "image",
  "rusqlite",
@@ -403,7 +403,7 @@ dependencies = [
 
 [[package]]
 name = "atelier-gui"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "atelier-core",
  "bytemuck",

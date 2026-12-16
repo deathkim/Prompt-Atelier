@@ -3,6 +3,7 @@
 
 mod anim;
 mod app;
+mod app_update_ui;
 mod applog;
 mod bloom;
 mod chrome;
@@ -140,6 +141,7 @@ fn main() -> eframe::Result {
             let window = shell::WindowHandle::from_creation(cc);
             window.round_corners();
             app.attach_window(window, &cc.egui_ctx);
+            app.start_app_update(&cc.egui_ctx);
             #[cfg(feature = "tour")]
             {
                 app.tour = std::env::args_os()

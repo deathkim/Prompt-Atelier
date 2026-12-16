@@ -771,6 +771,7 @@ impl Response {
             // See https://github.com/emilk/egui/issues/5167
             ui.set_max_width(ui.spacing().tooltip_width);
 
+            let text = crate::tv::tip_text(ui, text);
             ui.add(crate::widgets::Label::new(text));
         })
     }
@@ -790,6 +791,7 @@ impl Response {
             // See https://github.com/emilk/egui/issues/5167
             ui.set_max_width(ui.spacing().tooltip_width);
 
+            let text = crate::tv::tip_text(ui, text);
             ui.add(crate::widgets::Label::new(text));
         })
     }
@@ -834,6 +836,7 @@ impl Response {
             // See https://github.com/emilk/egui/issues/5167
             ui.set_max_width(ui.spacing().tooltip_width);
 
+            let text = crate::tv::tip_text(ui, text.into());
             ui.add(crate::widgets::Label::new(text));
         })
     }

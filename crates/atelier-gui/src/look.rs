@@ -1171,19 +1171,17 @@ pub fn note_font(ui: &egui::Ui) -> egui::FontId {
     egui::FontId::new(body.size - 2.0, body.family)
 }
 
-/// 카드 덧글의 글꼴. `width`에 다 안 들어가는 긴 줄만 들어갈 만큼 줄인다(예전의 9pt까지)
+/// 카드 덧글의 글꼴. `width`에 다 안 들어가는 긴 줄만 들어갈 만큼 끊김 없이 줄인다(본문보다 4pt 작은 크기까지)
 pub fn note_fit(ui: &egui::Ui, text: &str, width: f32) -> egui::FontId {
     let mut font = note_font(ui);
-    let smallest = font.size - 2.0;
-    while font.size > smallest
-        && ui
-            .painter()
-            .layout_no_wrap(text.to_owned(), font.clone(), Color32::WHITE)
-            .size()
-            .x
-            > width
-    {
-        font.size -= 0.5;
+    let natural = ui
+        .painter()
+        .layout_no_wrap(text.to_owned(), font.clone(), Color32::WHITE)
+        .size()
+        .x;
+    if natural > width {
+        let fitted = (font.size * width / natural * 4.0).floor() / 4.0;
+        font.size = fitted.max(font.size - 2.0);
     }
     font
 }

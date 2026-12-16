@@ -21,6 +21,21 @@ pub fn set_button_fill(ctx: &crate::Context, fill: Option<Color32>) {
     ctx.data_mut(|d| d.insert_temp(key().with("fill"), fill));
 }
 
+/// 툴팁 글의 줄을 나누는 앱의 규칙. 꾸미지 않은 글에만 적용한다
+pub fn set_tip_lines(ctx: &crate::Context, lines: fn(&crate::Ui, &str) -> String) {
+    ctx.data_mut(|d| d.insert_temp(key().with("tip"), lines));
+}
+
+pub(crate) fn tip_text(ui: &crate::Ui, text: crate::WidgetText) -> crate::WidgetText {
+    let lines = ui
+        .ctx()
+        .data(|d| d.get_temp::<fn(&crate::Ui, &str) -> String>(key().with("tip")));
+    match (lines, text) {
+        (Some(lines), crate::WidgetText::Text(plain)) => lines(ui, &plain).into(),
+        (_, text) => text,
+    }
+}
+
 pub(crate) fn button_fill(ctx: &crate::Context) -> Option<Color32> {
     ctx.data(|d| d.get_temp::<Option<Color32>>(key().with("fill"))).flatten()
 }

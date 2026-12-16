@@ -16,17 +16,40 @@ pub fn magnet(pulled: f32, least: f32, most: f32) -> f32 {
     }
 }
 
-/// 그릴 너비. 끄는 동안에는 손을 바로 따라가고, 붙거나 풀리는 순간만 이어서 움직인다.
+/// 끌어서 정한 너비가 자석에 붙은 것인지 적는다. `pulled`는 손의 자리, `next`는 정한 너비다
+pub fn hold(ctx: &egui::Context, id: egui::Id, pulled: f32, next: f32) {
+    ctx.data_mut(|d| d.insert_temp(id.with("snapped"), (next - pulled).abs() > 0.5));
+}
+
+/// 그릴 너비. 끄는 동안에는 아무리 빨라도 손을 바로 따라가고, 자석에 붙거나 풀리는 순간만 이어서 움직인다.
 pub fn eased(ctx: &egui::Context, id: egui::Id, target: f32, follows: bool) -> f32 {
-    let dragging = ctx
-        .data(|d| d.get_temp::<bool>(id.with("drag")))
-        .unwrap_or(false);
-    let eased = crate::anim::tween(ctx, id.with("eased"), target, crate::anim::FAST);
-    if dragging && follows && (eased - target).abs() < PULL {
-        target
+    let flag = |key: &str| {
+        ctx.data(|d| d.get_temp::<bool>(id.with(key)))
+            .unwrap_or(false)
+    };
+    let (moving, last) = (id.with("eased"), id.with("shown"));
+    let shown = if flag("drag") && follows {
+        let (snapped, blend) = (flag("snapped"), id.with("blend"));
+        // (직전에 붙어 있었는지, 옮겨 가기 시작한 너비)
+        let (was, mut from) = ctx
+            .data(|d| d.get_temp::<(bool, f32)>(id.with("from")))
+            .unwrap_or((snapped, target));
+        if was != snapped {
+            from = ctx.data(|d| d.get_temp::<f32>(last)).unwrap_or(target);
+            crate::anim::set(ctx, blend, 0.0);
+        }
+        ctx.data_mut(|d| d.insert_temp(id.with("from"), (snapped, from)));
+        let part = crate::anim::tween(ctx, blend, 1.0, crate::anim::FAST);
+        let shown = egui::lerp(from..=target, part);
+        // 손을 놓으면 이 너비에서 이어 간다
+        crate::anim::set(ctx, moving, shown);
+        shown
     } else {
-        eased
-    }
+        ctx.data_mut(|d| d.remove::<(bool, f32)>(id.with("from")));
+        crate::anim::tween(ctx, moving, target, crate::anim::FAST)
+    };
+    ctx.data_mut(|d| d.insert_temp(last, shown));
+    shown
 }
 
 /// 선 없이 커서만 있는 손잡이. 끄는 동안 마우스의 x를 돌려준다.
@@ -46,7 +69,39 @@ pub fn grip(ui: &egui::Ui, id: egui::Id, x: f32, y: egui::Rangef) -> Option<f32>
 
 #[cfg(test)]
 mod tests {
-    use super::magnet;
+    use super::{eased, hold, magnet};
+    use eframe::egui;
+
+    #[test]
+    fn a_fast_drag_is_followed_exactly() {
+        let ctx = egui::Context::default();
+        let id = egui::Id::unique("test_width");
+        let frame = |time: f64, pulled: f32| {
+            let input = egui::RawInput {
+                time: Some(time),
+                ..Default::default()
+            };
+            let mut shown = 0.0;
+            let mut out = ctx.run_ui(input, |ui| {
+                ui.data_mut(|d| d.insert_temp(id.with("drag"), true));
+                let next = magnet(pulled, 280.0, 600.0);
+                hold(ui.ctx(), id, pulled, next);
+                shown = eased(ui.ctx(), id, next, true);
+            });
+            // 그리지 않는 시험이라 글꼴 그림 변경은 버린다
+            out.textures_delta.clear();
+            shown
+        };
+        // 한 화면에 20px 넘게 오가도 손의 자리 그대로다
+        for (at, pulled) in [340.0, 420.0, 330.0, 500.0, 360.0].into_iter().enumerate() {
+            assert_eq!(frame(at as f64 / 60.0, pulled), pulled);
+        }
+        // 자석에 붙는 순간에는 직전 너비에서 이어 가고, 곧 끝에 닿는다
+        assert_eq!(frame(1.0, 310.0), 310.0);
+        assert!(frame(1.016, 290.0) > 280.0);
+        assert!(frame(1.033, 290.0) < 310.0);
+        assert_eq!(frame(2.0, 290.0), 280.0);
+    }
 
     #[test]
     fn edges_pull_the_width() {

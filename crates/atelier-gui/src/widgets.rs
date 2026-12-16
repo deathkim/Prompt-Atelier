@@ -600,6 +600,7 @@ pub fn preset_notes(profile: &Profile) -> Vec<String> {
 
 /// 원 안의 물음표. 마우스를 올리거나, 클릭하거나, 키보드로 눌러 설명을 본다.
 pub fn help(ui: &mut egui::Ui, text: &str) {
+    let text = &sentence_lines(ui, text);
     let side = ui.text_style_height(&egui::TextStyle::Body);
     let (rect, response) = ui.allocate_exact_size(egui::vec2(side, side), egui::Sense::click());
     let lift = egui::tv::begin(ui);
@@ -623,7 +624,14 @@ pub fn help(ui: &mut egui::Ui, text: &str) {
     }
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, text));
     egui::Popup::menu(&response).show(|ui| {
-        ui.set_max_width(340.0);
+        // 창을 글 너비에 맞춘다. 오른쪽에 빈 자리를 남기지 않는다
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        let widest = ui
+            .painter()
+            .layout(text.to_string(), font, egui::Color32::WHITE, HELP_WIDTH)
+            .size()
+            .x;
+        ui.set_max_width(widest.ceil() + 1.0);
         ui.add(egui::Label::new(text).wrap());
     });
     if !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&response)) {
@@ -1426,24 +1434,23 @@ fn segments_fitted(
 ) -> Option<usize> {
     let mut font = egui::TextStyle::Button.resolve(ui.style());
     let count = labels.len() as f32;
-    for (size, side, gap) in [
+    // 글자·안쪽 여백·사이 간격을 칸 너비를 따라 함께 끊김 없이 줄인다. `part`가 1이면 원래 크기, 0이면 10pt
+    let full = (
+        font.size,
+        ui.spacing().button_padding.x,
+        ui.spacing().item_spacing.x,
+    );
+    let least = (full.0.min(10.0), full.1.min(1.0), full.2.min(1.0));
+    let at = |part: f32| {
         (
-            font.size,
-            ui.spacing().button_padding.x,
-            ui.spacing().item_spacing.x,
-        ),
-        (13.0, 5.0, 4.0),
-        (12.0, 3.0, 2.0),
-        (11.0, 2.0, 2.0),
-        (10.0, 1.0, 1.0),
-    ] {
-        font.size = size.min(font.size);
-        ui.style_mut()
-            .text_styles
-            .insert(egui::TextStyle::Button, font.clone());
-        ui.spacing_mut().button_padding.x = side;
-        ui.spacing_mut().item_spacing.x = gap;
-        let used: f32 = labels
+            (egui::lerp(least.0..=full.0, part) * 4.0).floor() / 4.0,
+            egui::lerp(least.1..=full.1, part),
+            egui::lerp(least.2..=full.2, part),
+        )
+    };
+    let used = |ui: &egui::Ui, (size, side, gap): (f32, f32, f32)| {
+        let font = egui::FontId::new(size, font.family.clone());
+        let texts: f32 = labels
             .iter()
             .map(|l| {
                 ui.painter()
@@ -1454,10 +1461,21 @@ fn segments_fitted(
                     + side * 2.0
             })
             .sum();
-        if used + gap * (count - 1.0) <= width {
-            break;
-        }
+        texts + gap * (count - 1.0)
+    };
+    let (narrowest, widest) = (used(ui, at(0.0)), used(ui, at(1.0)));
+    let mut part = ((width - narrowest) / (widest - narrowest).max(1.0)).clamp(0.0, 1.0);
+    // 글자 폭 올림 때문에 조금 넘치면 더 줄인다
+    while part > 0.0 && used(ui, at(part)) > width {
+        part = (part - 0.02).max(0.0);
     }
+    let (size, side, gap) = at(part);
+    font.size = size;
+    ui.style_mut()
+        .text_styles
+        .insert(egui::TextStyle::Button, font.clone());
+    ui.spacing_mut().button_padding.x = side;
+    ui.spacing_mut().item_spacing.x = gap;
     let padding = ui.spacing().button_padding.x * 2.0;
     let natural: Vec<f32> = labels
         .iter()
@@ -2458,6 +2476,15 @@ impl Line {
 /// 창 글의 마침표: 한 줄에 놓이는 문장 사이에는 두고 줄 끝에서는 뺀다.
 /// 한 줄에 안 들어가면(`fits`) 문장 사이에서 줄을 바꾼다
 pub fn stops(text: &str, fits: &dyn Fn(&str) -> bool) -> String {
+    let lines: Vec<String> = by_sentence(text, fits)
+        .into_iter()
+        .map(|line| halved(line, fits))
+        .collect();
+    lines.join("\n")
+}
+
+/// 문장 사이에서만 나눈 줄
+fn by_sentence(text: &str, fits: &dyn Fn(&str) -> bool) -> Vec<String> {
     let mut lines = Vec::new();
     for paragraph in text.trim_end().split('\n') {
         let mut line = String::new();
@@ -2477,8 +2504,7 @@ pub fn stops(text: &str, fits: &dyn Fn(&str) -> bool) -> String {
         }
         lines.push(line);
     }
-    let lines: Vec<String> = lines.into_iter().map(|line| halved(line, fits)).collect();
-    lines.join("\n")
+    lines
 }
 
 /// 한 문장이 한 줄에 안 들어가면 가운데에 가장 가까운 빈칸에서 두 줄로 나눈다(끝에 낱말 하나만 남지 않게).
@@ -2545,6 +2571,70 @@ pub fn fits_notice(ui: &egui::Ui, text: &str) -> bool {
         <= NOTICE_WIDEST
 }
 
+/// 도움말·툴팁의 긴 글은 마침표와 절을 나누는 쉼표에서만 줄을 바꾼다. 그 밖의 곳에서는 나누지 않는다
+pub fn sentence_lines(ui: &egui::Ui, text: &str) -> String {
+    punctuation_lines(text, &|line| fits_notice(ui, line))
+}
+
+fn punctuation_lines(text: &str, fits: &dyn Fn(&str) -> bool) -> String {
+    let mut lines = Vec::new();
+    for sentence in by_sentence(text, fits) {
+        if fits(&sentence) {
+            lines.push(sentence);
+            continue;
+        }
+        let mut line = String::new();
+        for clause in clauses(&sentence) {
+            let gap = if line.ends_with(',') { " " } else { "" };
+            let joined = format!("{line}{gap}{clause}");
+            if line.is_empty() || fits(&joined) {
+                line = joined;
+            } else {
+                lines.push(std::mem::replace(&mut line, clause.to_owned()));
+            }
+        }
+        lines.push(line);
+    }
+    lines.join("\n")
+}
+
+/// 절을 나누는 쉼표에서 자른 조각(쉼표는 앞 조각에 남는다). 괄호·낫표 안의 쉼표와,
+/// 앞뒤 어느 쪽이 짧은 쉼표(낱말을 늘어놓는 것)는 자르지 않는다
+fn clauses(sentence: &str) -> Vec<&str> {
+    // 반각 글자 수로 센 너비. 이보다 짧은 쪽은 늘어놓은 낱말로 본다
+    const CLAUSE: usize = 12;
+    let width = |part: &str| -> usize {
+        part.trim()
+            .chars()
+            .map(|c| if c.is_ascii() { 1 } else { 2 })
+            .sum()
+    };
+    let mut depth = 0usize;
+    let mut commas = Vec::new();
+    for (at, c) in sentence.char_indices() {
+        match c {
+            '(' | '（' | '「' | '『' => depth += 1,
+            ')' | '）' | '」' | '』' => depth = depth.saturating_sub(1),
+            ',' if depth == 0 && sentence[at + 1..].starts_with(' ') => commas.push((at, 1)),
+            '，' | '、' if depth == 0 => commas.push((at, c.len_utf8())),
+            _ => {}
+        }
+    }
+    let mut found = Vec::new();
+    let mut start = 0;
+    let mut before = 0;
+    for (index, &(at, len)) in commas.iter().enumerate() {
+        let next = commas.get(index + 1).map_or(sentence.len(), |c| c.0);
+        if width(&sentence[before..at]) >= CLAUSE && width(&sentence[at + len..next]) >= CLAUSE {
+            found.push(sentence[start..at + len].trim());
+            start = at + len;
+        }
+        before = at + len;
+    }
+    found.push(sentence[start..].trim());
+    found
+}
+
 /// 확인·안내 창. 창은 내용 크기에 맞추고 제목, 글, 단추를 가운데로 맞춘다.
 /// `check`는 단추 위의 선택 칸 (값, 이름, 설명). 누른 단추의 순번을 돌려준다.
 pub fn notice(
@@ -2553,6 +2643,20 @@ pub fn notice(
     lines: &[Line],
     check: Option<(&mut bool, &str, &str)>,
     buttons: &[(String, bool)],
+) -> Option<usize> {
+    notice_with(ui, title, lines, check, buttons, None, None)
+}
+
+/// `above`는 버튼 바로 위에 그릴 것이다(진행 막대). `primary`는 처음 초점을 둘 버튼이며,
+/// 없거나 비활성이면 마지막 버튼에 둔다
+pub fn notice_with(
+    ui: &mut egui::Ui,
+    title: &str,
+    lines: &[Line],
+    check: Option<(&mut bool, &str, &str)>,
+    buttons: &[(String, bool)],
+    above: Option<&dyn Fn(&mut egui::Ui)>,
+    primary: Option<usize>,
 ) -> Option<usize> {
     // 마침표는 줄 끝에서 빼고, 한 줄에 놓이는 문장 사이에만 둔다
     let fits = |text: &str| fits_notice(ui, text);
@@ -2639,6 +2743,10 @@ pub fn notice(
         }
     });
     ui.add_space(8.0);
+    if let Some(above) = above {
+        above(ui);
+        ui.add_space(8.0);
+    }
     let side = |ui: &egui::Ui, content: f32| ((ui.available_width() - content) / 2.0).max(0.0);
     if let (Some((value, label, help)), Some(content)) = (check, check_width) {
         ui.horizontal(|ui| {
@@ -2658,8 +2766,10 @@ pub fn notice(
     // 이번 프레임에 누가 초점을 갖는지는 그리고 난 뒤에야 알 수 있어 앞 프레임의 값을 쓴다.
     let seen_focus = egui::Id::unique(("notice_focus", title));
     let was: Option<usize> = ui.data(|d| d.get_temp(seen_focus));
-    let first_enabled_last = buttons.iter().rposition(|(_, enabled)| *enabled);
-    let on_now = if appeared { first_enabled_last } else { was };
+    let first = primary
+        .filter(|&at| buttons.get(at).is_some_and(|(_, enabled)| *enabled))
+        .or_else(|| buttons.iter().rposition(|(_, enabled)| *enabled));
+    let on_now = if appeared { first } else { was };
     let mut focus_index = None;
     ui.horizontal(|ui| {
         ui.add_space(side(ui, row));
@@ -2733,14 +2843,15 @@ pub fn notice(
             }
         }
     });
-    if let Some(i) = focus_index.or(if appeared { first_enabled_last } else { None }) {
+    if let Some(i) = focus_index.or(if appeared { first } else { None }) {
         ui.data_mut(|d| d.insert_temp(seen_focus, i));
     }
     if appeared
         && focus_index.is_none()
-        && let Some(last) = ids.last()
+        && let Some(at) = first
+        && let Some(id) = ids.get(buttons[..at].iter().filter(|(_, on)| *on).count())
     {
-        ui.memory_mut(|m| m.request_focus(*last));
+        ui.memory_mut(|m| m.request_focus(*id));
     }
     let focused = ui.memory(|m| m.focused());
     if let Some(at) = ids.iter().position(|id| Some(*id) == focused) {
@@ -2888,10 +2999,16 @@ pub fn comet(ui: &egui::Ui, fill: egui::Rect) {
         .request_repaint_after(std::time::Duration::from_millis(16));
 }
 
+/// 도움말과 툴팁 글이 접히는 너비
+pub const HELP_WIDTH: f32 = 840.0;
+
+/// `glass_progress`의 높이
+pub const PROGRESS_HEIGHT: f32 = 26.0;
+
 /// 진행 막대. 글은 막대 위에 두어 대비를 가장 크게 하고, 아래의 가는 선이 차오르며 그 위로
 /// 혜성 같은 빛이 왼쪽에서 오른쪽으로 끊임없이 달린다(채운 부분 끝에 닿으면 처음부터 다시).
 pub fn glass_progress(ui: &mut egui::Ui, width: f32, part: f32, text: &str) -> egui::Response {
-    const HEIGHT: f32 = 26.0;
+    const HEIGHT: f32 = PROGRESS_HEIGHT;
     const LINE: f32 = 4.0;
     let (rect, response) = ui.allocate_exact_size(egui::vec2(width, HEIGHT), egui::Sense::hover());
     if !ui.is_rect_visible(rect) {
@@ -2928,8 +3045,8 @@ pub fn glass_progress(ui: &mut egui::Ui, width: f32, part: f32, text: &str) -> e
 
 #[cfg(test)]
 mod tests {
-    use super::stops;
     use super::{changed_words, moved, widest_count_text};
+    use super::{punctuation_lines, stops};
 
     #[test]
     fn counts_are_measured_at_their_widest() {
@@ -2947,6 +3064,26 @@ mod tests {
         let wide = |_: &str| true;
         let narrow = |_: &str| false;
         assert_eq!(stops("A. B.", &wide), "A. B");
+        // 툴팁은 절을 나누는 쉼표에서만 자르고, 늘어놓는 쉼표와 괄호 안에서는 자르지 않는다
+        let none = |_: &str| false;
+        assert_eq!(
+            punctuation_lines(
+                "Leave it empty to use defaults, relative paths start here.",
+                &none
+            ),
+            "Leave it empty to use defaults,\nrelative paths start here"
+        );
+        assert_eq!(
+            punctuation_lines("Krea2, Anima, SDXL", &none),
+            "Krea2, Anima, SDXL"
+        );
+        assert_eq!(
+            punctuation_lines(
+                "하위 폴더(긴 이름의 폴더 하나, 긴 이름의 폴더 둘)에 둡니다.",
+                &none
+            ),
+            "하위 폴더(긴 이름의 폴더 하나, 긴 이름의 폴더 둘)에 둡니다"
+        );
         assert_eq!(stops("A. B.", &narrow), "A\nB");
         assert_eq!(stops("A.\nB.", &wide), "A\nB");
         assert_eq!(stops("지울까요。", &wide), "지울까요");

@@ -117,8 +117,6 @@ pub fn copy_content(from: &Version, to: &mut Version) {
     to.target = from.target.clone();
 }
 
-/// 프롬프트 칸이 이보다 넓어지지 않게 그림 칸을 키운다.
-const PROMPT_MOST: f32 = 650.0;
 /// 프롬프트 판의 안쪽 여백
 const PROMPT_MARGIN: f32 = 18.0;
 /// 두 판의 단추와 글이 잘리지 않는 가장 좁은 너비(판의 여백 포함)
@@ -652,6 +650,7 @@ impl App {
                 } else {
                     splitter::magnet(pulled, SETTINGS_ONE_LINE, most)
                 };
+                splitter::hold(ui.ctx(), id, pulled, next);
                 ui.data_mut(|d| d.insert_temp(id, next));
             }
         }
@@ -660,9 +659,8 @@ impl App {
         let half = (ui.available_width() / 2.0).floor();
         // 넓은 창에서도 손으로 줄일 여지는 남긴다
         let half = half.min(ui.available_width() - PROMPT_LEAST);
-        let least = (ui.available_width() - PROMPT_MOST)
-            .min(half - 160.0)
-            .max(VIEWER_LEAST.min(half));
+        // 가장 좁은 너비는 창이 넓어도 좁은 창과 같다
+        let least = VIEWER_LEAST.min(half);
         // 그림 판은 왼쪽에 틈을 두지 않아, 고른 테이크가 그대로 이어진다. 판 바탕은 테이크 열보다 먼저 잡아 둔
         // 자리에 그린다(작은 그림 밑에 깔려야 한다)
         let viewer_outer = egui::Margin {
@@ -673,7 +671,6 @@ impl App {
         };
         let viewer_frame = crate::look::clear(egui::Margin::same(14)).outer_margin(viewer_outer);
         let id = egui::Id::unique("viewer_width");
-        let least = least.min(half);
         let wanted: f32 = ui.data(|d| d.get_temp(id)).unwrap_or(340.0_f32.min(half));
         let shown = splitter::eased(ui.ctx(), id, wanted.max(least).min(half), true);
         let viewer = egui::Panel::left("viewer")
@@ -687,7 +684,9 @@ impl App {
             });
         let edge = viewer.response.rect;
         if let Some(x) = splitter::grip(ui, id, edge.right(), edge.y_range()) {
-            let next = splitter::magnet(x - edge.left(), least, half);
+            let pulled = x - edge.left();
+            let next = splitter::magnet(pulled, least, half);
+            splitter::hold(ui.ctx(), id, pulled, next);
             ui.data_mut(|d| d.insert_temp(id, next));
         }
         let card = viewer.response.rect - viewer_outer;
@@ -1648,46 +1647,48 @@ impl App {
             t!("result.upscaled_mark", factor = 4)
         );
         let width = ui.available_width();
-        let mut chosen = None;
-        for (cell, points) in [
-            // 보조 정보라 본문보다 1pt 작게 시작한다
-            (24.0_f32, body.size - 1.0),
-            (20.0, 13.0),
-            (20.0, 12.0),
-            (18.0, 11.0),
-            (17.0, 10.0),
-        ] {
-            let font = egui::FontId::new(points.min(body.size), body.family.clone());
-            let lay = |ui: &egui::Ui, text: &str| {
-                ui.painter()
-                    .layout_no_wrap(text.to_owned(), font.clone(), color)
-            };
-            let (size, below) = (lay(ui, &size_text), lay(ui, &below_text));
-            let beside = width >= cell * 5.0 + 4.0 + below.size().x.max(lay(ui, &longest).size().x);
-            if beside {
-                chosen = Some((cell, size, below, true));
-                break;
-            }
-        }
-        let (cell, size, below, beside) = chosen.unwrap_or_else(|| {
-            let lay = |text: &str| {
-                ui.painter()
-                    .layout_no_wrap(text.to_owned(), body.clone(), color)
-            };
-            (24.0, lay(&size_text), lay(&below_text), false)
-        });
+        // 별과 글자는 칸 너비를 따라 끊김 없이 커지고 작아진다. 가장 큰 크기는 본문보다 1pt 작게(보조 정보),
+        // 가장 작은 크기는 10pt다. 가장 작게 해도 별 옆에 못 놓으면 아래에 놓되 다시 키우지 않는다
+        let (large, small) = (body.size - 1.0, 10.0_f32.min(body.size - 1.0));
+        let lay = |text: &str, points: f32| {
+            let font = egui::FontId::new(points, body.family.clone());
+            ui.painter().layout_no_wrap(text.to_owned(), font, color)
+        };
+        let needed = |cell: f32, points: f32| {
+            let widest = lay(&below_text, points)
+                .size()
+                .x
+                .max(lay(&longest, points).size().x);
+            cell * 5.0 + 4.0 + widest
+        };
+        let (narrowest, widest) = (needed(17.0, small), needed(24.0, large));
+        // 다 들어가는 크기까지 바로 키우면 끝의 자석 구간에서만 바뀌어 보인다. 가장 좁은 칸의 크기에서
+        // `GROWTH`만큼 넓어지는 동안 고르게 키운다
+        const GROWTH: f32 = 140.0;
+        let tightest = VIEWER_LEAST - 32.0;
+        let fits =
+            |width: f32| ((width - narrowest) / (widest - narrowest).max(1.0)).clamp(0.0, 1.0);
+        let base = fits(tightest);
+        let ramp = ((width - tightest) / GROWTH).clamp(0.0, 1.0);
+        let part = fits(width).min(egui::lerp(base..=1.0, ramp));
+        // 글꼴을 너무 잘게 만들지 않게 0.25pt 단위로 내린다
+        let points = ((small + (large - small) * part) * 4.0).floor() / 4.0;
+        let cell = egui::lerp(17.0..=24.0, part);
+        let (size, below) = (lay(&size_text, points), lay(&below_text, points));
+        // 옆과 아래 사이를 옮겨 갈 때도 서서히 움직인다
+        let beside = crate::anim::flag(
+            ui.ctx(),
+            egui::Id::unique("result_figures_beside"),
+            width >= narrowest,
+            crate::anim::FAST,
+        );
         let text_height = size.size().y + below.size().y + 2.0;
-        let height = if beside {
-            text_height.max(cell)
-        } else {
-            cell + 2.0 + text_height
-        };
+        // 옆에 놓을 때의 줄 높이는 가장 큰 글 기준으로 붙박는다. 크기가 바뀌어도 위의 그림이 따라 움직이지 않는다
+        let row =
+            (lay(&size_text, large).size().y + lay(&below_text, large).size().y + 2.0).max(24.0);
+        let height = egui::lerp(cell + 2.0 + text_height..=row, beside);
         let (area, _) = ui.allocate_exact_size(egui::vec2(width, height), egui::Sense::hover());
-        let star_top = if beside {
-            area.center().y - cell / 2.0
-        } else {
-            area.top()
-        };
+        let star_top = egui::lerp(area.top()..=area.center().y - cell / 2.0, beside);
         let spot = egui::Rect::from_min_size(
             egui::pos2(area.left(), star_top),
             egui::vec2(cell * 5.0, cell),
@@ -1701,11 +1702,10 @@ impl App {
             self.actions
                 .push(Action::Rate(result.id.clone(), Some(value), None));
         }
-        let top = if beside {
-            area.center().y - text_height / 2.0
-        } else {
-            area.bottom() - text_height
-        };
+        let top = egui::lerp(
+            area.bottom() - text_height..=area.center().y - text_height / 2.0,
+            beside,
+        );
         let second = top + size.size().y + 2.0;
         let size_area =
             egui::Rect::from_min_size(egui::pos2(area.right() - size.size().x, top), size.size());
@@ -4081,7 +4081,8 @@ impl App {
                                     ui.spacing_mut().button_padding.x = 3.0;
                                     if digits + 8.0 > room {
                                         let font = egui::TextStyle::Body.resolve(ui.style());
-                                        let size = (font.size * (room - 8.0) / digits).floor();
+                                        let size =
+                                            (font.size * (room - 8.0) / digits * 4.0).floor() / 4.0;
                                         ui.style_mut().override_font_id =
                                             Some(egui::FontId::new(size, font.family));
                                     }

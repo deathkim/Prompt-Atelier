@@ -4,7 +4,7 @@ members = ["crates/*"]
 
 [workspace.package]
 # 버전은 여기서만 올린다(세 crate가 따른다)
-version = "0.8.0"
+version = "0.8.1"
 
 [profile.release]
 strip = true

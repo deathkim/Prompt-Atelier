@@ -38,6 +38,8 @@ pub enum Outcome {
 enum Policy {
     Internet,
     Civitai,
+    /// 이 앱의 Release 파일. 로그인 값을 붙이지 않는다
+    Release,
     #[cfg(test)]
     Loopback,
 }
@@ -71,6 +73,19 @@ impl Policy {
                         && (host.ends_with(".civitai.com")
                             || host.ends_with(".r2.cloudflarestorage.com")))
             }
+            Policy::Release => {
+                let Some((host, path)) = url
+                    .strip_prefix("https://")
+                    .and_then(|rest| rest.split_once('/'))
+                else {
+                    return false;
+                };
+                let plain = host
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-');
+                (host == "github.com" && path.starts_with(crate::app_update::DOWNLOADS))
+                    || (plain && host.ends_with(".githubusercontent.com"))
+            }
             #[cfg(test)]
             Policy::Loopback => url.starts_with("http://127.0.0.1:"),
         }
@@ -82,6 +97,7 @@ fn authorization(policy: Policy, url: &str, key: Option<&str>) -> Option<String>
     let home = match policy {
         Policy::Internet => "https://huggingface.co/",
         Policy::Civitai => "https://civitai.com/",
+        Policy::Release => return None,
         #[cfg(test)]
         Policy::Loopback => return None,
     };
@@ -289,6 +305,29 @@ pub fn fetch_hf(
         &file.sha256,
         destination,
         (Policy::Internet, token),
+        cancel,
+        progress,
+    )
+}
+
+/// 이 앱의 새 설치 파일을 같은 방식으로 받는다
+pub fn fetch_release(
+    release: &crate::app_update::Release,
+    destination: &Path,
+    cancel: &AtomicBool,
+    progress: &mut dyn FnMut(Phase, u64),
+) -> Result<Outcome> {
+    // 첫 주소는 이 저장소의 Release여야 한다. 다른 호스트는 넘겨주기에서만 따라간다
+    let first = release.url.strip_prefix("https://github.com/");
+    if !first.is_some_and(|path| path.starts_with(crate::app_update::DOWNLOADS)) {
+        return fail(msg!("error.download.mismatch"));
+    }
+    fetch_from(
+        &release.url,
+        release.size,
+        &release.sha256,
+        destination,
+        (Policy::Release, None),
         cancel,
         progress,
     )

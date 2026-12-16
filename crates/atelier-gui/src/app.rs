@@ -56,6 +56,8 @@ pub enum Leave {
     /// 빈 작품을 만들어 연다. 묻는 창에서 그만두면 아무것도 만들지 않는다
     NewBlank,
     Quit,
+    /// 받은 설치 파일을 켜고 끝낸다
+    Update(PathBuf),
 }
 
 #[derive(Clone, Copy)]
@@ -77,6 +79,8 @@ pub enum PickTarget {
 }
 
 pub enum Modal {
+    /// 새 판이 있다
+    Update,
     Unsaved(Leave),
     ComfySetup(Box<crate::comfy_ui::Setup>),
     ComfyStop {
@@ -463,6 +467,7 @@ pub struct App {
     started_ollama: Vec<std::process::Child>,
     pub ollama: atelier_core::ollama::Watcher,
     quitting: bool,
+    pub updater: crate::app_update_ui::Updater,
     applied_look: Option<crate::theme::Look>,
     /// 고른 색 테마를 읽어 둔 것 (id, 내용)
     /// 지금 화면 문구의 언어
@@ -474,6 +479,11 @@ pub struct App {
 
 impl Drop for App {
     fn drop(&mut self) {
+        // 업데이트로 다시 켤 때는 종료 설정과 관계없이 ComfyUI와 Ollama를 그대로 둔다
+        if self.updater.installing {
+            self.config.ollama_on_exit = atelier_core::config::OllamaExit::KeepRunning;
+            self.config.comfy_on_exit = ComfyExit::Keep;
+        }
         // 이 프로그램이 켠 Ollama만 끝낸다. 원래 켜져 있던 것은 그대로 둔다.
         while let Ok(event) = self.events.try_recv() {
             if let Event::OllamaStarted(child) = event {
@@ -638,6 +648,7 @@ impl App {
             started_ollama: Vec::new(),
             ollama,
             quitting: false,
+            updater: Default::default(),
             applied_look: None,
             look_colors: None,
             shown_language,
@@ -788,7 +799,7 @@ impl App {
         warnings
     }
 
-    fn quit_now(&mut self, ctx: &egui::Context) {
+    pub fn quit_now(&mut self, ctx: &egui::Context) {
         // 지우는 중이면 끝까지 보내고 나간다
         if let Some(thread) = self.asking.take() {
             let _ = thread.join();
@@ -1074,7 +1085,7 @@ impl App {
         self.request_leave(ctx, Leave::Quit);
     }
 
-    fn unsaved(&self) -> bool {
+    pub fn unsaved(&self) -> bool {
         self.editor.as_ref().is_some_and(EditorState::dirty)
     }
 
@@ -1217,6 +1228,10 @@ impl App {
                     Err(error) => self.problem(error.to_string()),
                 }
             }
+            Leave::Update(setup) => {
+                self.discard_blank();
+                self.run_installer(ctx, &setup);
+            }
             Leave::Quit => {
                 let warnings = self.quit_warnings();
                 // 옵션에서 확인을 껐거나 방금 저장 여부를 물었으면, 잃을 것이 있을 때만 다시 묻는다
@@ -1238,7 +1253,12 @@ impl App {
     pub fn request_leave(&mut self, ctx: &egui::Context, to: Leave) {
         let discards = matches!(
             to,
-            Leave::Gallery | Leave::Version(_) | Leave::Work(_) | Leave::NewBlank | Leave::Quit
+            Leave::Gallery
+                | Leave::Version(_)
+                | Leave::Work(_)
+                | Leave::NewBlank
+                | Leave::Quit
+                | Leave::Update(_)
         );
         // 다른 테이크의 결과로 가는 것도 편집 중인 글을 버린다
         let discards = discards
@@ -2165,9 +2185,12 @@ impl App {
                             self.style_manager.try_close(&root)
                         })
             }
-            None => egui::Modal::new(egui::Id::unique("modal"))
-                .show(ctx, |ui| self.modal_body(ui, &mut modal, &mut keep))
-                .should_close(),
+            None => {
+                let wants_close = egui::Modal::new(egui::Id::unique("modal"))
+                    .show(ctx, |ui| self.modal_body(ui, &mut modal, &mut keep))
+                    .should_close();
+                wants_close && !(matches!(modal, Modal::Update) && self.update_locked())
+            }
         };
         if let Some(layer) = ctx.data(|d| d.get_temp::<egui::LayerId>(layer_key)) {
             let p = ((now - opened) as f32 / crate::anim::FAST).clamp(0.0, 1.0);
@@ -2244,6 +2267,7 @@ impl App {
                 }
             }
             Modal::ModelFiles(task) => self.model_files_modal(ui, task, &mut keep),
+            Modal::Update => self.update_modal(ui, &mut keep),
             Modal::SaveRecipe(draft) => self.save_recipe_modal(ui, draft, &mut keep),
             Modal::RecipeInfo { id, .. } => self.recipe_info_modal(ui, id, &mut keep),
             Modal::RenameRecipe { id, name } => self.recipe_rename_modal(ui, id, name, &mut keep),
@@ -3733,7 +3757,7 @@ impl App {
     fn top_bar_tabs(&mut self, ui: &mut egui::Ui) {
         use crate::anim;
         // 고른 탭의 배경은 하나가 탭 사이를 미끄러진다
-        let mut tabs = anim::Tabs::begin_capsule(ui, "main");
+        let mut tabs = anim::Tabs::begin_capsule(ui, "main").weighted();
         if tabs.tab(ui, self.screen == Screen::Gallery, &t!("tab.gallery")) {
             self.actions.push(Action::Go(Leave::Gallery));
         }
@@ -3795,7 +3819,7 @@ fn rising_tab(
 ) -> (bool, Option<egui::Response>) {
     let rise = crate::anim::flag(ui.ctx(), ui.make_persistent_id(key), shown, 0.28);
     let height = ui.spacing().interact_size.y;
-    let font = egui::TextStyle::Button.resolve(ui.style());
+    let font = tabs.width_font(ui);
     let full = ui
         .painter()
         .layout_no_wrap(label.to_owned(), font, egui::Color32::WHITE)
@@ -3950,6 +3974,7 @@ impl eframe::App for App {
         self.main_place.observe(ctx, &self.library.root);
         self.remember_work();
         self.poll_events(ctx);
+        self.poll_update(ctx);
         self.poll_pick();
         if self.pick.is_some() {
             ctx.request_repaint_after(Duration::from_millis(200));

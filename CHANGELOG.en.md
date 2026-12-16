@@ -2,7 +2,18 @@
 
 [한국어](CHANGELOG.md) | **English**
 
-Entries up to 0.8.0 summarize development before the public release, grouped into major stages. Each date is when that stage was finished.
+## 0.8.1 (2026-12-16)
+
+### Added
+- The app checks for a new version when it starts, downloads it, verifies its SHA256 and installs it.
+
+### Changed
+- Moved "Check for updates" next to the version and reworded the introduction.
+- Help and tooltip text now wraps only at periods and commas.
+- The selected tab in the top menu is shown in bold.
+- The image panel can be narrowed as far in a wide window as in a small one.
+- Stars and text that shrink to fit now scale smoothly, and no longer grow again while a panel narrows.
+- Fixed the picture pulsing in size when a panel edge is dragged quickly.
 
 ## 0.8.0 (2026-12-16)
 

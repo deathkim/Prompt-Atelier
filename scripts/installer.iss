@@ -51,8 +51,40 @@ Name: "{autodesktop}\Prompt Atelier"; Filename: "{app}\Prompt Atelier.exe"; Task
 
 [Run]
 Filename: "{app}\Prompt Atelier.exe"; Description: "{cm:LaunchProgram,Prompt Atelier}"; Flags: nowait postinstall skipifsilent
+; 앱 안의 업데이트가 부른 경우(/RELAUNCH=1)에는 조용히 설치한 뒤 다시 켠다
+Filename: "{app}\Prompt Atelier.exe"; Flags: nowait; Check: Relaunch
 
 [Code]
+function OpenProcess(Access: DWORD; Inherit: BOOL; Id: DWORD): THandle;
+  external 'OpenProcess@kernel32.dll stdcall';
+function WaitForSingleObject(Handle: THandle; Milliseconds: DWORD): DWORD;
+  external 'WaitForSingleObject@kernel32.dll stdcall';
+function CloseHandle(Handle: THandle): BOOL;
+  external 'CloseHandle@kernel32.dll stdcall';
+
+function Relaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;
+
+// 앱 안의 업데이트는 끝나는 중인 앱의 번호(/WAITPID)를 넘긴다. 실행 파일을 놓을 때까지 기다린다
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Process: THandle;
+  Id: Integer;
+begin
+  Result := '';
+  Id := StrToIntDef(ExpandConstant('{param:WAITPID|0}'), 0);
+  if Id = 0 then
+    exit;
+  Process := OpenProcess($00100000, False, Id);
+  if Process <> 0 then
+  begin
+    WaitForSingleObject(Process, 60000);
+    CloseHandle(Process);
+  end;
+end;
+
 function HasApp: Boolean;
 begin
   Result := FileExists(ExpandConstant('{app}\Prompt Atelier.exe'));

@@ -584,7 +584,7 @@ impl App {
                 .layout_no_wrap(caption.to_owned(), egui::FontId::proportional(size), shade)
         };
         let natural = measure(13.0).size().x;
-        let size = ((13.0 * space / natural).min(13.0) * 2.0).floor() / 2.0;
+        let size = ((13.0 * space / natural).min(13.0) * 4.0).floor() / 4.0;
         // 너무 작아질 만큼 좁으면 「·」에서 줄을 나눠 띠와 겹치지 않게 한다
         let galley = if size >= 8.0 {
             measure(size)

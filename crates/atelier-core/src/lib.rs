@@ -1,6 +1,7 @@
 //! Prompt Atelier의 핵심 기능. 화면과 명령줄이 함께 쓴다.
 
 pub mod analysis;
+pub mod app_update;
 pub mod azure;
 pub mod catalog;
 pub mod civitai;
