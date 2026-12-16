@@ -1,0 +1,1 @@
+First view the image file picture.png in the current directory, then do the following for that image. Do not run commands or change any file.

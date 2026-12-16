@@ -1,0 +1,15 @@
+[package]
+name = "atelier-cli"
+version.workspace = true
+license = "GPL-3.0-only"
+edition = "2024"
+
+[[bin]]
+name = "PromptAtelier-cli"
+path = "src/main.rs"
+
+[dependencies]
+atelier-core = { path = "../atelier-core" }
+
+[build-dependencies]
+winresource = "0.1.34"

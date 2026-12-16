@@ -1,0 +1,16 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+# 버전은 여기서만 올린다(세 crate가 따른다)
+version = "0.8.0"
+
+[profile.release]
+strip = true
+
+# 유리 효과: 패스를 끊어 뒤 화면을 읽을 수 있게 고친 사본(「[glass patch]」 표시)
+[patch.crates-io]
+egui-wgpu = { path = "vendor/egui-wgpu" }
+# 단추의 초점 효과: 켠 앱에서만 도는 「[tv patch]」(src/tv.rs, widgets/button.rs)
+egui = { path = "vendor/egui" }

@@ -1,0 +1,3 @@
+# C 런타임을 실행 파일에 넣는다. 다른 PC에 Visual C++ 재배포 패키지가 없어도 켜진다
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

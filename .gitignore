@@ -1,0 +1,16 @@
+# 개인 자료
+/private/
+/CLAUDE.md
+CLAUDE.local.md
+/.claude/
+/Agentfile.json
+/.mcp.json
+AGENTS.md
+/formats/README.md
+/graphify-out/
+# 빌드·데이터
+/target/
+/dist/
+/data/
+*.exe
+*.pdb

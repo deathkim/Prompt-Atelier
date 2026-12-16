@@ -1,0 +1,28 @@
+{
+  "format": "prompt-atelier/catalog",
+  "schema_version": 1,
+  "id": "shared",
+  "title": "catalog.title.shared",
+  "order": 0,
+  "files": [
+    {
+      "id": "qwen-image-vae",
+      "name": "Qwen-Image VAE",
+      "role": "required",
+      "kind": "vae",
+      "file": "qwen_image_vae.safetensors",
+      "aliases": [],
+      "repo": "Comfy-Org/Qwen-Image",
+      "revision": "1f12b17be14c89b026c51a91d67c32f84bb047bc",
+      "path": "split_files/vae/qwen_image_vae.safetensors",
+      "size": 253806246,
+      "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "non_commercial": false
+      },
+      "note_key": "catalog.note.shared_vae"
+    }
+  ]
+}

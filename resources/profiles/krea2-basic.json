@@ -1,0 +1,232 @@
+{
+  "format": "prompt-atelier/profile",
+  "schema_version": 1,
+  "id": "krea2-basic",
+  "name": "Krea 2",
+  "family": "Krea2",
+  "graph": {
+    "unet": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Krea 2\\krea2_turbo_fp8_scaled.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "확산 모델"
+      }
+    },
+    "clip": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Krea 2\\qwen3vl_4b_fp8_scaled.safetensors",
+        "type": "krea2",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "텍스트 인코더"
+      }
+    },
+    "vae": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "qwen_image_vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAE"
+      }
+    },
+    "positive": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "clip": [
+          "clip",
+          0
+        ],
+        "text": ""
+      },
+      "_meta": {
+        "title": "긍정"
+      }
+    },
+    "negative": {
+      "class_type": "ConditioningZeroOut",
+      "inputs": {
+        "conditioning": [
+          "positive",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "부정(비움)"
+      }
+    },
+    "sampler": {
+      "class_type": "KSampler",
+      "inputs": {
+        "model": [
+          "unet",
+          0
+        ],
+        "positive": [
+          "positive",
+          0
+        ],
+        "negative": [
+          "negative",
+          0
+        ],
+        "latent_image": [
+          "latent",
+          0
+        ],
+        "seed": 0,
+        "steps": 8,
+        "cfg": 1.0,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1.0
+      },
+      "_meta": {
+        "title": "샘플러"
+      }
+    },
+    "latent": {
+      "class_type": "EmptyLatentImage",
+      "inputs": {
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1
+      },
+      "_meta": {
+        "title": "크기"
+      }
+    },
+    "decode": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "sampler",
+          0
+        ],
+        "vae": [
+          "vae",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "디코드"
+      }
+    },
+    "save": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": [
+          "decode",
+          0
+        ],
+        "filename_prefix": "PromptAtelier/unassigned"
+      },
+      "_meta": {
+        "title": "저장"
+      }
+    }
+  },
+  "bindings": {
+    "positive": [
+      [
+        "positive",
+        "text"
+      ]
+    ],
+    "seed": [
+      [
+        "sampler",
+        "seed"
+      ]
+    ],
+    "steps": [
+      [
+        "sampler",
+        "steps"
+      ]
+    ],
+    "cfg": [
+      [
+        "sampler",
+        "cfg"
+      ]
+    ],
+    "sampler": [
+      [
+        "sampler",
+        "sampler_name"
+      ]
+    ],
+    "scheduler": [
+      [
+        "sampler",
+        "scheduler"
+      ]
+    ],
+    "width": [
+      [
+        "latent",
+        "width"
+      ]
+    ],
+    "height": [
+      [
+        "latent",
+        "height"
+      ]
+    ],
+    "filename_prefix": [
+      [
+        "save",
+        "filename_prefix"
+      ]
+    ],
+    "model": [
+      [
+        "unet",
+        "unet_name"
+      ]
+    ]
+  },
+  "models": {
+    "node": "UNETLoader",
+    "input": "unet_name",
+    "folder": "Krea 2"
+  },
+  "base_models": ["Krea 2", "Krea 2 Turbo"],
+  "lora": {
+    "mode": "model_only",
+    "folder": "Krea 2",
+    "exclude_folders": [
+      "Krea 2\\control"
+    ],
+    "model_source": [
+      "unet",
+      0
+    ],
+    "clip_source": null
+  },
+  "defaults": {
+    "model": "Krea 2\\krea2_turbo_int8_convrot.safetensors",
+    "width": 1024,
+    "height": 1024,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "simple"
+  },
+  "prompt": {
+    "positive_prefix": "",
+    "negative_default": "",
+    "negative_supported": false,
+    "style": "sentences"
+  },
+  "notes": [],
+  "resolution": {"official": [["1:1", 1024, 1024], ["4:3", 1184, 896], ["3:2", 1248, 832], ["16:9", 1376, 768], ["4:5", 928, 1152], ["2:3", 832, 1248], ["9:16", 768, 1376]], "megapixels": [0.9, 1.1], "source": "https://www.krea.ai/docs/user-guide/features/krea-2-turbo"},
+  "fallback_models": []
+}

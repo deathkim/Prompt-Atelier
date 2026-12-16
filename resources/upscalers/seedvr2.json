@@ -1,0 +1,190 @@
+{
+  "format": "prompt-atelier/upscaler",
+  "schema_version": 1,
+  "id": "seedvr2",
+  "model_scale": 1.0,
+  "graph": {
+    "load": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": ""
+      }
+    },
+    "resize": {
+      "class_type": "ResizeImageMaskNode",
+      "inputs": {
+        "input": [
+          "load",
+          0
+        ],
+        "resize_type": "scale by multiplier",
+        "resize_type.multiplier": 2.0,
+        "scale_method": "lanczos"
+      }
+    },
+    "prepare": {
+      "class_type": "SeedVR2Preprocess",
+      "inputs": {
+        "resized_images": [
+          "resize",
+          0
+        ]
+      }
+    },
+    "vae": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "SeedVR2\\seedvr2_ema_vae_fp16.safetensors"
+      }
+    },
+    "unet": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "SeedVR2\\seedvr2_3b_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    "encode": {
+      "class_type": "VAEEncodeTiled",
+      "inputs": {
+        "pixels": [
+          "prepare",
+          0
+        ],
+        "vae": [
+          "vae",
+          0
+        ],
+        "tile_size": 512,
+        "overlap": 128,
+        "temporal_size": 4096,
+        "temporal_overlap": 8
+      }
+    },
+    "condition": {
+      "class_type": "SeedVR2Conditioning",
+      "inputs": {
+        "model": [
+          "unet",
+          0
+        ],
+        "vae_conditioning": [
+          "encode",
+          0
+        ]
+      }
+    },
+    "sampler": {
+      "class_type": "KSampler",
+      "inputs": {
+        "model": [
+          "unet",
+          0
+        ],
+        "positive": [
+          "condition",
+          0
+        ],
+        "negative": [
+          "condition",
+          1
+        ],
+        "latent_image": [
+          "encode",
+          0
+        ],
+        "seed": 42,
+        "steps": 1,
+        "cfg": 1.0,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1.0
+      }
+    },
+    "decode": {
+      "class_type": "VAEDecodeTiled",
+      "inputs": {
+        "samples": [
+          "sampler",
+          0
+        ],
+        "vae": [
+          "vae",
+          0
+        ],
+        "tile_size": 512,
+        "overlap": 128,
+        "temporal_size": 4096,
+        "temporal_overlap": 8
+      }
+    },
+    "color": {
+      "class_type": "SeedVR2PostProcessing",
+      "inputs": {
+        "images": [
+          "decode",
+          0
+        ],
+        "original_resized_images": [
+          "resize",
+          0
+        ],
+        "color_correction_method": "lab"
+      }
+    },
+    "save": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": [
+          "color",
+          0
+        ],
+        "filename_prefix": ""
+      }
+    }
+  },
+  "bindings": {
+    "image": [
+      [
+        "load",
+        "image"
+      ]
+    ],
+    "factor": [
+      [
+        "resize",
+        "resize_type.multiplier"
+      ]
+    ],
+    "filename_prefix": [
+      [
+        "save",
+        "filename_prefix"
+      ]
+    ]
+  },
+  "models": [
+    {
+      "node": "UNETLoader",
+      "input": "unet_name",
+      "file": "SeedVR2\\seedvr2_3b_int8_convrot.safetensors",
+      "folder": "diffusion_models",
+      "license": "Apache-2.0",
+      "source": "huggingface.co/Comfy-Org/SeedVR2",
+      "revision": "a31b4bb015e3c4c5e0f518cfbe071c808e3929ce",
+      "size": 3458259704,
+      "sha256": "c3dec8bcc5916843a8a858572970597462e1f2dc598d6dfd818f6cd40f53a157"
+    },
+    {
+      "node": "VAELoader",
+      "input": "vae_name",
+      "file": "SeedVR2\\seedvr2_ema_vae_fp16.safetensors",
+      "folder": "vae",
+      "license": "Apache-2.0",
+      "source": "huggingface.co/Comfy-Org/SeedVR2",
+      "revision": "a31b4bb015e3c4c5e0f518cfbe071c808e3929ce",
+      "size": 501324814,
+      "sha256": "20678548f420d98d26f11442d3528f8b8c94e57ee046ef93dbb7633da8612ca1"
+    }
+  ]
+}

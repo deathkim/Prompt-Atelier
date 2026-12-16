@@ -1,0 +1,24 @@
+[package]
+name = "atelier-core"
+version.workspace = true
+license = "GPL-3.0-only"
+edition = "2024"
+
+[features]
+# 개발용 화면 시험. 실제 자격 증명과 다른 이름을 쓴다.
+tour = []
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["float_roundtrip", "preserve_order"] }
+ureq = "3.5.2"
+# WD14 태그 모델(ONNX)을 CPU로 돌린다. 순수 Rust라 따로 놓는 DLL이 없다
+tract-onnx = "0.23"
+tract-linalg = { version = "0.23", features = ["multithread-mm"] }
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
+trash = "5.4.0"
+# LoRA Manager가 받아 둔 CivitAI 정보 보관 DB를 읽기만 한다
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+# 예시 영상을 Windows 내장 Media Foundation으로 푼다(따로 설치할 것 없음)
+windows = { version = "0.62.2", features = ["Win32_Media_Audio", "Win32_Media_MediaFoundation", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant"] }
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_Media_Audio", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_System_Diagnostics_Debug", "Wdk_System_Threading", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_SystemInformation", "Win32_System_Time", "Win32_Security_Credentials", "Win32_Globalization", "Win32_System_Registry"] }

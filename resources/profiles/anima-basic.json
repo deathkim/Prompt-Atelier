@@ -1,0 +1,242 @@
+{
+  "format": "prompt-atelier/profile",
+  "schema_version": 1,
+  "id": "anima-basic",
+  "name": "Anima",
+  "family": "Anima",
+  "graph": {
+    "unet": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "Anima\\PrismPaletteANIMA_v3.safetensors",
+        "weight_dtype": "default"
+      },
+      "_meta": {
+        "title": "확산 모델"
+      }
+    },
+    "clip": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "Anima\\qwen_3_06b_base.safetensors",
+        "type": "stable_diffusion",
+        "device": "default"
+      },
+      "_meta": {
+        "title": "텍스트 인코더"
+      }
+    },
+    "vae": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "qwen_image_vae.safetensors"
+      },
+      "_meta": {
+        "title": "VAE"
+      }
+    },
+    "positive": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "clip": [
+          "clip",
+          0
+        ],
+        "text": ""
+      },
+      "_meta": {
+        "title": "긍정"
+      }
+    },
+    "negative": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "clip": [
+          "clip",
+          0
+        ],
+        "text": ""
+      },
+      "_meta": {
+        "title": "부정"
+      }
+    },
+    "sampler": {
+      "class_type": "KSampler",
+      "inputs": {
+        "model": [
+          "unet",
+          0
+        ],
+        "positive": [
+          "positive",
+          0
+        ],
+        "negative": [
+          "negative",
+          0
+        ],
+        "latent_image": [
+          "latent",
+          0
+        ],
+        "seed": 0,
+        "steps": 30,
+        "cfg": 4.0,
+        "sampler_name": "er_sde",
+        "scheduler": "simple",
+        "denoise": 1.0
+      },
+      "_meta": {
+        "title": "샘플러"
+      }
+    },
+    "latent": {
+      "class_type": "EmptyLatentImage",
+      "inputs": {
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1
+      },
+      "_meta": {
+        "title": "크기"
+      }
+    },
+    "decode": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "sampler",
+          0
+        ],
+        "vae": [
+          "vae",
+          0
+        ]
+      },
+      "_meta": {
+        "title": "디코드"
+      }
+    },
+    "save": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": [
+          "decode",
+          0
+        ],
+        "filename_prefix": "PromptAtelier/unassigned"
+      },
+      "_meta": {
+        "title": "저장"
+      }
+    }
+  },
+  "bindings": {
+    "positive": [
+      [
+        "positive",
+        "text"
+      ]
+    ],
+    "seed": [
+      [
+        "sampler",
+        "seed"
+      ]
+    ],
+    "steps": [
+      [
+        "sampler",
+        "steps"
+      ]
+    ],
+    "cfg": [
+      [
+        "sampler",
+        "cfg"
+      ]
+    ],
+    "sampler": [
+      [
+        "sampler",
+        "sampler_name"
+      ]
+    ],
+    "scheduler": [
+      [
+        "sampler",
+        "scheduler"
+      ]
+    ],
+    "width": [
+      [
+        "latent",
+        "width"
+      ]
+    ],
+    "height": [
+      [
+        "latent",
+        "height"
+      ]
+    ],
+    "filename_prefix": [
+      [
+        "save",
+        "filename_prefix"
+      ]
+    ],
+    "negative": [
+      [
+        "negative",
+        "text"
+      ]
+    ],
+    "model": [
+      [
+        "unet",
+        "unet_name"
+      ]
+    ]
+  },
+  "models": {
+    "node": "UNETLoader",
+    "input": "unet_name",
+    "folder": "Anima"
+  },
+  "base_models": ["Anima"],
+  "lora": {
+    "mode": "model_only",
+    "folder": "Anima",
+    "exclude_folders": [],
+    "model_source": [
+      "unet",
+      0
+    ],
+    "clip_source": null
+  },
+  "defaults": {
+    "model": "Anima\\WAI-ANIMA1.safetensors",
+    "width": 1024,
+    "height": 1024,
+    "steps": 30,
+    "cfg": 4.0,
+    "sampler": "er_sde",
+    "scheduler": "simple"
+  },
+  "prompt": {
+    "positive_prefix": "masterpiece, best quality, score_7, safe, ",
+    "negative_default": "worst quality, low quality, score_1, score_2, score_3, artist name, blurry, jpeg artifacts, chromatic aberration",
+    "negative_supported": true,
+    "blocks": true,
+    "style": "tags_and_sentences"
+  },
+  "notes": [
+    "접두어와 부정 프롬프트의 기본값은 Anima 모델 카드의 권장값이며 바꿀 수 있습니다.",
+    "aesthetic 계열 모델 파일을 선택하면 score_ 태그를 빼 주세요 (모델 카드 안내).",
+    "Turbo LoRA를 쓰면 스텝과 CFG를 낮춰 주세요 (CFG 1, 8~12스텝)."
+  ],
+  "resolution": {"official": [], "megapixels": [0.25, 2.25], "source": "https://huggingface.co/circlestone-labs/Anima"},
+  "fallback_models": ["Anima\\anima-base-v1.0.safetensors"]
+}

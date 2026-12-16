@@ -1,0 +1,578 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "작품 파일 v1",
+  "description": "data/works/{id}/work.json. 작품 → 버전 → 결과 그림. 모르는 칸은 읽는 쪽에서 무시하고, 다시 저장할 때 지우지 않는다.",
+  "type": "object",
+  "required": [
+    "format",
+    "schema_version",
+    "id",
+    "name",
+    "tags",
+    "favorite",
+    "memo",
+    "created_at",
+    "updated_at",
+    "references",
+    "versions",
+    "current_version_id",
+    "cover_result_id"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "prompt-atelier/work",
+        "prompt-studio/work"
+      ]
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "favorite": {
+      "type": "boolean"
+    },
+    "memo": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "references": {
+      "description": "참고 그림(분석에 쓴 원본 포함). 툴이 원본 파일을 지우거나 고치지 않는다.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "path",
+          "sha256",
+          "thumbnail",
+          "memo"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "thumbnail": {
+            "$ref": "#/$defs/thumbnail"
+          },
+          "memo": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "versions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/version"
+      }
+    },
+    "current_version_id": {
+      "$ref": "#/$defs/version_id"
+    },
+    "cover_result_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "목록에 보일 대표 썸네일"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^\\d{8}-\\d{6}-[0-9a-f]{6}$"
+    },
+    "version_id": {
+      "type": "string",
+      "pattern": "^v[1-9]\\d*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "thumbnail": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9A-Za-z_-]+\\.jpg$",
+      "description": "같은 작품 폴더의 thumbs/ 안의 파일 이름. 경로 구분자 금지"
+    },
+    "rating": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 5
+    },
+    "version": {
+      "type": "object",
+      "required": [
+        "id",
+        "parent_id",
+        "title",
+        "created_at",
+        "origin",
+        "target",
+        "blocks",
+        "render_order",
+        "positive_override",
+        "negative",
+        "settings",
+        "rating",
+        "memo",
+        "analysis",
+        "computed",
+        "controls",
+        "warnings",
+        "results"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/version_id"
+        },
+        "parent_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/version_id"
+            }
+          ],
+          "description": "어느 버전에서 갈라졌는지. 첫 버전은 null"
+        },
+        "title": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "origin": {
+          "enum": [
+            "manual",
+            "image_analysis",
+            "edit"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "description": "krea2, sdxl, anima, structured 등"
+        },
+        "blocks": {
+          "type": "object",
+          "required": [
+            "subject",
+            "background",
+            "composition",
+            "lighting",
+            "style"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "subject": {
+              "$ref": "#/$defs/block"
+            },
+            "background": {
+              "$ref": "#/$defs/block"
+            },
+            "composition": {
+              "$ref": "#/$defs/block"
+            },
+            "lighting": {
+              "$ref": "#/$defs/block"
+            },
+            "style": {
+              "$ref": "#/$defs/block"
+            }
+          }
+        },
+        "render_order": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "subject",
+              "background",
+              "composition",
+              "lighting",
+              "style"
+            ]
+          }
+        },
+        "positive_override": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "프롬프트를 통째로 직접 쓴 경우. null이 아니면 블록 대신 이 글을 쓴다."
+        },
+        "negative": {
+          "type": "string"
+        },
+        "settings": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/settings"
+            }
+          ]
+        },
+        "rating": {
+          "$ref": "#/$defs/rating"
+        },
+        "memo": {
+          "type": "string"
+        },
+        "analysis": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "그림 분석으로 만든 경우의 모델·지시문·원문"
+        },
+        "computed": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "controls": {
+          "type": "object"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/result"
+          }
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "auto",
+        "edited",
+        "enabled",
+        "origin"
+      ],
+      "properties": {
+        "auto": {
+          "type": "string"
+        },
+        "edited": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "origin": {
+          "enum": [
+            "content_analysis",
+            "style_analysis",
+            "manual"
+          ]
+        }
+      }
+    },
+    "settings": {
+      "description": "생성 설정. profile은 어떤 ComfyUI 그래프를 쓸지 정한다.",
+      "type": "object",
+      "required": [
+        "profile",
+        "family",
+        "model",
+        "loras",
+        "width",
+        "height",
+        "steps",
+        "cfg",
+        "sampler",
+        "scheduler",
+        "seed_mode",
+        "seed",
+        "batch_count",
+        "extra"
+      ],
+      "properties": {
+        "profile": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string",
+          "description": "LoRA를 거르는 계열 (Krea2, Anima, SDXL ...)"
+        },
+        "model": {
+          "type": "string"
+        },
+        "loras": {
+          "description": "적용 순서대로",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "enabled",
+              "strength_model",
+              "strength_clip",
+              "trigger"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "strength_model": {
+                "type": "number",
+                "minimum": -10,
+                "maximum": 10
+              },
+              "strength_clip": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -10,
+                "maximum": 10
+              },
+              "trigger": {
+                "type": "string",
+                "description": "프롬프트에 함께 넣을 호출어. 없으면 빈 문자열"
+              }
+            }
+          }
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 16,
+          "multipleOf": 16
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 16,
+          "multipleOf": 16
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cfg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "sampler": {
+          "type": "string"
+        },
+        "scheduler": {
+          "type": "string"
+        },
+        "seed_mode": {
+          "enum": [
+            "fixed",
+            "random",
+            "increment"
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "batch_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "extra": {
+          "type": "object",
+          "description": "프로필마다 다른 추가 값"
+        },
+        "upscale": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "켜면 생성한 이미지마다 이어서 업스케일",
+          "required": [
+            "method",
+            "factor"
+          ],
+          "properties": {
+            "method": {
+              "type": "string"
+            },
+            "factor": {
+              "type": "number",
+              "minimum": 1.5,
+              "maximum": 4
+            }
+          }
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "id",
+        "source",
+        "root",
+        "path",
+        "sha256",
+        "thumbnail",
+        "width",
+        "height",
+        "created_at",
+        "status",
+        "snapshot",
+        "rating",
+        "memo"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "generated_by_tool",
+            "added_manually",
+            "matched_from_folder"
+          ]
+        },
+        "root": {
+          "enum": [
+            "comfyui_output",
+            "external"
+          ],
+          "description": "툴이 파일을 지울 수 있는 곳은 comfyui_output 뿐"
+        },
+        "path": {
+          "type": "string",
+          "description": "comfyui_output이면 출력 폴더 기준 상대 경로, external이면 절대 경로"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "thumbnail": {
+          "$ref": "#/$defs/thumbnail"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "enum": [
+            "linked",
+            "missing",
+            "trashed"
+          ]
+        },
+        "snapshot": {
+          "description": "이 그림을 만들 때 실제로 보낸 값. 나중에 버전을 고쳐도 바뀌지 않는다. 직접 등록한 그림은 null일 수 있다.",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "positive",
+                "negative",
+                "settings",
+                "seed"
+              ],
+              "properties": {
+                "positive": {
+                  "type": "string"
+                },
+                "negative": {
+                  "type": "string"
+                },
+                "settings": {
+                  "$ref": "#/$defs/settings"
+                },
+                "seed": {
+                  "type": "integer"
+                },
+                "comfy_prompt_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "graph": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "ComfyUI에 보낸 API 그래프 전체"
+                }
+              }
+            }
+          ]
+        },
+        "rating": {
+          "$ref": "#/$defs/rating"
+        },
+        "memo": {
+          "type": "string"
+        },
+        "adult": {
+          "type": "boolean",
+          "description": "사용자가 성인용으로 표시한 그림. 없으면 false"
+        }
+      }
+    }
+  }
+}

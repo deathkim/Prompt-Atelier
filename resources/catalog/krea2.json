@@ -1,0 +1,86 @@
+{
+  "format": "prompt-atelier/catalog",
+  "schema_version": 1,
+  "id": "krea2",
+  "title": "Krea 2",
+  "order": 1,
+  "files": [
+    {
+      "id": "krea2-turbo-fp8",
+      "name": "Krea 2 Turbo (fp8)",
+      "role": "required",
+      "kind": "diffusion_models",
+      "file": "Krea 2/krea2_turbo_fp8_scaled.safetensors",
+      "aliases": [],
+      "repo": "Comfy-Org/Krea-2",
+      "revision": "588feaf955b08b9ac4723eeb751752ab045dba71",
+      "path": "diffusion_models/krea2_turbo_fp8_scaled.safetensors",
+      "size": 13141730784,
+      "sha256": "eb4dd8c612cfd10f64f25b057e6e6bbcb5737c94a7372177e456dbf7579502f1",
+      "license": {
+        "name": "Krea 2 Community License",
+        "url": "https://cdn.jsdelivr.net/gh/krea-ai/krea-2@db3984fbc6e13b34c0064990fc2d95ac64d00058/assets/hf_samples/LICENSE.pdf",
+        "non_commercial": false
+      },
+      "note_key": "catalog.note.krea_fp8"
+    },
+    {
+      "id": "krea2-qwen3vl",
+      "name": "Qwen3-VL 4B text encoder (fp8)",
+      "role": "required",
+      "kind": "text_encoders",
+      "file": "Krea 2/qwen3vl_4b_fp8_scaled.safetensors",
+      "aliases": [
+        "qwen3vl_4b_fp8_scaled.safetensors"
+      ],
+      "repo": "Comfy-Org/Krea-2",
+      "revision": "588feaf955b08b9ac4723eeb751752ab045dba71",
+      "path": "text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+      "size": 5242467968,
+      "sha256": "54bd5144df0bbc25dd6ccadfcb826b521445a1b06ae5a42570bdd2974ca87094",
+      "license": {
+        "name": "Krea 2 Community License",
+        "url": "https://cdn.jsdelivr.net/gh/krea-ai/krea-2@db3984fbc6e13b34c0064990fc2d95ac64d00058/assets/hf_samples/LICENSE.pdf",
+        "non_commercial": false
+      }
+    },
+    {
+      "id": "krea2-turbo-int8",
+      "name": "Krea 2 Turbo (int8)",
+      "role": "variant",
+      "kind": "diffusion_models",
+      "file": "Krea 2/krea2_turbo_int8_convrot.safetensors",
+      "aliases": [],
+      "repo": "Comfy-Org/Krea-2",
+      "revision": "588feaf955b08b9ac4723eeb751752ab045dba71",
+      "path": "diffusion_models/krea2_turbo_int8_convrot.safetensors",
+      "size": 13492686496,
+      "sha256": "8e4eeda70dd5037ab1ba2bef6b417f9f901e26093117cf397f741fc1fdaaf3f1",
+      "license": {
+        "name": "Krea 2 Community License",
+        "url": "https://cdn.jsdelivr.net/gh/krea-ai/krea-2@db3984fbc6e13b34c0064990fc2d95ac64d00058/assets/hf_samples/LICENSE.pdf",
+        "non_commercial": false
+      },
+      "note_key": "catalog.note.krea_int8"
+    },
+    {
+      "id": "krea2-turbo-nvfp4",
+      "name": "Krea 2 Turbo (nvfp4)",
+      "role": "variant",
+      "kind": "diffusion_models",
+      "file": "Krea 2/krea2_turbo_nvfp4.safetensors",
+      "aliases": [],
+      "repo": "Comfy-Org/Krea-2",
+      "revision": "588feaf955b08b9ac4723eeb751752ab045dba71",
+      "path": "diffusion_models/krea2_turbo_nvfp4.safetensors",
+      "size": 7673668448,
+      "sha256": "61527003b2d537055494d01bc8efe51d6e86e64192ba23e3721a5647231fe394",
+      "license": {
+        "name": "Krea 2 Community License",
+        "url": "https://cdn.jsdelivr.net/gh/krea-ai/krea-2@db3984fbc6e13b34c0064990fc2d95ac64d00058/assets/hf_samples/LICENSE.pdf",
+        "non_commercial": false
+      },
+      "note_key": "catalog.note.krea_nvfp4"
+    }
+  ]
+}

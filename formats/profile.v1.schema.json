@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "생성 프로필 v1",
+  "description": "profiles/{id}.json. ComfyUI API 형식 그래프와 값을 넣는 위치.",
+  "type": "object",
+  "required": [
+    "format",
+    "schema_version",
+    "id",
+    "name",
+    "family",
+    "graph",
+    "bindings",
+    "models",
+    "lora",
+    "defaults",
+    "prompt",
+    "notes"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "prompt-atelier/profile",
+        "prompt-studio/profile"
+      ]
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "family": {
+      "type": "string"
+    },
+    "graph": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "class_type",
+          "inputs"
+        ]
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "required": [
+        "positive",
+        "seed",
+        "width",
+        "height",
+        "steps",
+        "cfg",
+        "sampler",
+        "scheduler",
+        "model",
+        "filename_prefix"
+      ],
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "models": {
+      "type": "object",
+      "required": [
+        "node",
+        "input",
+        "folder"
+      ]
+    },
+    "lora": {
+      "type": "object",
+      "required": [
+        "mode",
+        "folder",
+        "exclude_folders",
+        "model_source",
+        "clip_source"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "model_only",
+            "model_clip"
+          ]
+        }
+      }
+    },
+    "defaults": {
+      "type": "object"
+    },
+    "prompt": {
+      "type": "object",
+      "required": [
+        "positive_prefix",
+        "negative_default",
+        "negative_supported",
+        "style"
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "description": "공식 해상도 표(1 MP)와 메가픽셀 범위"
+    },
+    "fallback_models": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "기본 모델이 없을 때 대신 쓸 모델"
+    }
+  }
+}

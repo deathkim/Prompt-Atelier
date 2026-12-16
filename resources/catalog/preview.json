@@ -1,0 +1,47 @@
+{
+  "format": "prompt-atelier/catalog",
+  "schema_version": 1,
+  "id": "preview",
+  "title": "catalog.title.preview",
+  "order": 5,
+  "files": [
+    {
+      "id": "preview-wan21",
+      "name": "LightTAE (Krea 2 · Anima)",
+      "role": "required",
+      "kind": "vae_approx",
+      "file": "lighttaew2_1.safetensors",
+      "aliases": [],
+      "repo": "lightx2v/Autoencoders",
+      "revision": "043793f3b3a2ea8db7d0ed8b5a0e8134436d529b",
+      "path": "lighttaew2_1.safetensors",
+      "size": 45274004,
+      "sha256": "8666e769f449f2d955651564bcadb0c5e12461b50480e67b7241f32c15f11a19",
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "non_commercial": false
+      },
+      "note_key": "catalog.note.preview"
+    },
+    {
+      "id": "preview-sdxl",
+      "name": "TAESDXL (SDXL)",
+      "role": "required",
+      "kind": "vae_approx",
+      "file": "taesdxl_decoder.safetensors",
+      "aliases": [],
+      "repo": "madebyollin/taesdxl",
+      "revision": "b20258aaef75ef61e659c1e0f14f251cf0ad153e",
+      "path": "taesdxl_decoder.safetensors",
+      "size": 4895612,
+      "sha256": "f6013131e7eb412ef20113f1acc2ea7d3e47e53196ca0530fa65d9b61d814b61",
+      "license": {
+        "name": "MIT",
+        "url": "https://opensource.org/license/mit",
+        "non_commercial": false
+      },
+      "note_key": "catalog.note.preview"
+    }
+  ]
+}

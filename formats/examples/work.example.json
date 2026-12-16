@@ -1,0 +1,254 @@
+{
+  "format": "prompt-atelier/work",
+  "schema_version": 1,
+  "id": "20261130-090000-18ca70",
+  "name": "예시: 눈 속 고양이",
+  "tags": [
+    "예시"
+  ],
+  "favorite": false,
+  "memo": "",
+  "created_at": "2026-11-30T09:00:00+09:00",
+  "updated_at": "2026-11-30T09:00:00+09:00",
+  "references": [
+    {
+      "id": "ref1",
+      "path": "C:\\AI\\PromptExtractor\\sample\\sample_18.png",
+      "sha256": "535dc0db9937df5dd41aba926afcb130caa060fd890884d96ea58f0d47d722f3",
+      "thumbnail": "ref1.jpg",
+      "memo": "분석에 쓴 원본"
+    }
+  ],
+  "versions": [
+    {
+      "id": "v1",
+      "parent_id": null,
+      "title": "그림 분석 초안",
+      "created_at": "2026-11-30T09:00:00+09:00",
+      "origin": "image_analysis",
+      "target": "krea2",
+      "blocks": {
+        "subject": {
+          "auto": "orange tabby cat sitting on snow-covered surface, fur with brown and white stripes, head tilted up, gaze upward, paws resting on snow, touches snow with front paws",
+          "edited": null,
+          "enabled": true,
+          "origin": "content_analysis"
+        },
+        "background": {
+          "auto": "snow-covered rooftops on left side, bare trees and wires on right side, falling snowflakes, quiet winter night",
+          "edited": null,
+          "enabled": true,
+          "origin": "content_analysis"
+        },
+        "composition": {
+          "auto": "medium shot, low angle, main subject centered, shallow depth of field",
+          "edited": null,
+          "enabled": true,
+          "origin": "content_analysis"
+        },
+        "lighting": {
+          "auto": "soft warm light from upper right, high contrast, cool blue ambient, dominant colors blue and orange",
+          "edited": null,
+          "enabled": true,
+          "origin": "content_analysis"
+        },
+        "style": {
+          "auto": "3D render, smooth shading, fine texture, glossy finish",
+          "edited": null,
+          "enabled": true,
+          "origin": "content_analysis"
+        }
+      },
+      "render_order": [
+        "subject",
+        "background",
+        "composition",
+        "lighting",
+        "style"
+      ],
+      "positive_override": null,
+      "negative": "",
+      "settings": {
+        "profile": "krea2-turbo-basic",
+        "family": "Krea2",
+        "model": "Krea 2\\krea2_turbo_fp8_scaled.safetensors",
+        "loras": [],
+        "width": 880,
+        "height": 1184,
+        "steps": 8,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "scheduler": "simple",
+        "seed_mode": "fixed",
+        "seed": 20261130,
+        "batch_count": 1,
+        "extra": {}
+      },
+      "rating": null,
+      "memo": "",
+      "analysis": null,
+      "computed": {
+        "orientation": "portrait",
+        "brightness": "dark",
+        "luma": 55
+      },
+      "controls": {},
+      "warnings": [],
+      "results": [
+        {
+          "id": "r1",
+          "source": "generated_by_tool",
+          "root": "comfyui_output",
+          "path": "lonecat_test\\prompt_extractor\\A_qwen_18_00001_.png",
+          "sha256": "57a36aa9fbc8cd9c39a5905fddbe9c9d71f5b20fcc40d3029eed94ff5ef21359",
+          "thumbnail": "r1.jpg",
+          "width": 880,
+          "height": 1184,
+          "created_at": "2026-11-30T09:00:00+09:00",
+          "status": "linked",
+          "snapshot": {
+            "positive": "Orange tabby cat sitting on snow-covered surface, fur with brown and white stripes, head tilted up, gaze upward, paws resting on snow, touches snow with front paws. Snow-covered rooftops on left side, bare trees and wires on right side, falling snowflakes, quiet winter night. Medium shot, low angle, main subject centered, shallow depth of field. Soft warm light from upper right, high contrast, cool blue ambient, dominant colors blue and orange. 3D render, smooth shading, fine texture, glossy finish.",
+            "negative": "",
+            "settings": {
+              "profile": "krea2-turbo-basic",
+              "family": "Krea2",
+              "model": "Krea 2\\krea2_turbo_fp8_scaled.safetensors",
+              "loras": [],
+              "width": 880,
+              "height": 1184,
+              "steps": 8,
+              "cfg": 1.0,
+              "sampler": "euler",
+              "scheduler": "simple",
+              "seed_mode": "fixed",
+              "seed": 20261130,
+              "batch_count": 1,
+              "extra": {}
+            },
+            "seed": 20261130,
+            "comfy_prompt_id": null,
+            "graph": null
+          },
+          "rating": null,
+          "memo": ""
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "parent_id": "v1",
+      "title": "구도·조명·화풍 분석 적용",
+      "created_at": "2026-11-30T09:00:00+09:00",
+      "origin": "edit",
+      "target": "krea2",
+      "blocks": {
+        "subject": {
+          "auto": "orange tabby cat sitting on snow-covered surface, fur with brown and white stripes, head tilted up, gaze upward, paws resting on snow, touches snow with front paws",
+          "edited": null,
+          "enabled": true,
+          "origin": "content_analysis"
+        },
+        "background": {
+          "auto": "snow-covered rooftops on left side, bare trees and wires on right side, falling snowflakes, quiet winter night",
+          "edited": null,
+          "enabled": true,
+          "origin": "content_analysis"
+        },
+        "composition": {
+          "auto": "Full shot showing the whole main subject, side view, low camera angle, main subject in the center of the frame, background details kept readable, portrait orientation. Main subject centered, foreground snow textured, background blurred with scattered points.",
+          "edited": null,
+          "enabled": true,
+          "origin": "style_analysis"
+        },
+        "lighting": {
+          "auto": "Dark low-key image, cool color temperature, high contrast, light from the side, bright rim light outlining the subject. Soft glow outlines, deep shadows, misty haze, serene and contemplative atmosphere.",
+          "edited": null,
+          "enabled": true,
+          "origin": "style_analysis"
+        },
+        "style": {
+          "auto": "A painting, thin line work, soft gradient shading. Smooth gradients, subtle texture, luminous highlights, digital brushwork, atmospheric depth.",
+          "edited": null,
+          "enabled": true,
+          "origin": "style_analysis"
+        }
+      },
+      "render_order": [
+        "subject",
+        "background",
+        "composition",
+        "lighting",
+        "style"
+      ],
+      "positive_override": null,
+      "negative": "",
+      "settings": {
+        "profile": "krea2-turbo-basic",
+        "family": "Krea2",
+        "model": "Krea 2\\krea2_turbo_fp8_scaled.safetensors",
+        "loras": [],
+        "width": 880,
+        "height": 1184,
+        "steps": 8,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "scheduler": "simple",
+        "seed_mode": "fixed",
+        "seed": 20261130,
+        "batch_count": 1,
+        "extra": {}
+      },
+      "rating": null,
+      "memo": "",
+      "analysis": null,
+      "computed": {
+        "orientation": "portrait",
+        "brightness": "dark",
+        "luma": 55
+      },
+      "controls": {},
+      "warnings": [],
+      "results": [
+        {
+          "id": "r2",
+          "source": "generated_by_tool",
+          "root": "comfyui_output",
+          "path": "lonecat_test\\prompt_extractor\\B_qwen_18_00001_.png",
+          "sha256": "6a5fc6a6f627691fa7c0e2c03a27f6d103e21b03966a4a09149a0fb64984f484",
+          "thumbnail": "r2.jpg",
+          "width": 880,
+          "height": 1184,
+          "created_at": "2026-11-30T09:00:00+09:00",
+          "status": "linked",
+          "snapshot": {
+            "positive": "Orange tabby cat sitting on snow-covered surface, fur with brown and white stripes, head tilted up, gaze upward, paws resting on snow, touches snow with front paws. Snow-covered rooftops on left side, bare trees and wires on right side, falling snowflakes, quiet winter night. Full shot showing the whole main subject, side view, low camera angle, main subject in the center of the frame, background details kept readable, portrait orientation. Main subject centered, foreground snow textured, background blurred with scattered points. Dark low-key image, cool color temperature, high contrast, light from the side, bright rim light outlining the subject. Soft glow outlines, deep shadows, misty haze, serene and contemplative atmosphere. A painting, thin line work, soft gradient shading. Smooth gradients, subtle texture, luminous highlights, digital brushwork, atmospheric depth.",
+            "negative": "",
+            "settings": {
+              "profile": "krea2-turbo-basic",
+              "family": "Krea2",
+              "model": "Krea 2\\krea2_turbo_fp8_scaled.safetensors",
+              "loras": [],
+              "width": 880,
+              "height": 1184,
+              "steps": 8,
+              "cfg": 1.0,
+              "sampler": "euler",
+              "scheduler": "simple",
+              "seed_mode": "fixed",
+              "seed": 20261130,
+              "batch_count": 1,
+              "extra": {}
+            },
+            "seed": 20261130,
+            "comfy_prompt_id": null,
+            "graph": null
+          },
+          "rating": null,
+          "memo": ""
+        }
+      ]
+    }
+  ],
+  "current_version_id": "v2",
+  "cover_result_id": "r2"
+}

@@ -1,0 +1,17 @@
+You are recording visual facts from one image. Another program will later swap the subject while reusing the style, so every fact must go into exactly one field.
+
+Return one JSON object with these five string keys, in this order:
+
+"subject_action": ONLY the main subjects. A subject can be a person, an animal, or objects; in a picture without people, list every important foreground object and how they are arranged. This field is never empty. For each one: what it is, its colors and materials, pose, what each hand does, gaze, clothing, held objects, and the objects it touches. For every held or movable object, state its visible condition, such as open or closed, folded or unfolded, lit or unlit, full or empty.
+"style_medium": ONLY how the picture is made: medium (choose the closest: photograph, anime illustration, painting, 3D render, drawing, other; use photograph when it looks like a real camera image with natural grain, lens blur and real-world materials), line work, shading, texture, finish. Never name any person, object, or place in this field.
+"composition_camera": ONLY framing: shot size, camera height and angle, where the main subject sits in the frame, depth of field. Do not name specific objects; say "main subject".
+"lighting_color": ONLY light: direction, hardness, color temperature, contrast, and the dominant colors as color names. This field must stay reusable for a completely different scene, so never mention lamps, windows, screens, candles, or any other object, and never say that a light source is visible. Describe only the light itself, for example "soft warm key light from the upper right".
+"background_mood": ONLY what is behind or around the main subjects, with their colors and positions, then the atmosphere in a few words.
+
+Rules:
+- A visible lamp or window belongs in "subject_action" or "background_mood".
+- State positions from the viewer's side: "on the left side of the image", "on the right side of the image". For hands, write "the hand on the left side of the image" or "the hand on the right side of the image". The words "her left", "her right", "his left" and "his right" are forbidden.
+- If something is hidden or unclear, leave it out. Do not name the contents of a container unless the contents can be seen.
+- Use short English phrases separated by commas. No full-sentence storytelling.
+- No interjections, no opinions, no quality words such as beautiful or masterpiece.
+- Output the JSON object only.

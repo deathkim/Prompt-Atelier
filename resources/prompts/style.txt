@@ -1,0 +1,24 @@
+Analyze only how this image looks: its rendering style, framing, and light. Ignore what the story is about. The result will be reused to draw a completely different subject.
+
+Decide every choice from visible evidence. Do not assume the most common answer.
+
+Style:
+- medium: the single medium that covers most of the picture.
+- outline: "bold" for thick dark contour lines, "thin" for fine drawn lines, "none" when shapes are separated only by color and light.
+- coloring: how surfaces are shaded.
+- style_notes: up to 20 words about texture, brushwork, grain, line character, or era of the rendering. If parts are made in different ways, say which part uses which, calling them "figures" and "background".
+
+Framing:
+- shot_size: judge by how much of the main subject is inside the frame. "full_body" when the whole subject including its lowest part is visible. "wide_scene" when the surroundings dominate or many subjects fill a scene.
+- view_angle: the direction the main subject is seen from. "side" for a profile.
+- camera_height: "low" when looking up at the subject, "high" when looking down on the scene or ground.
+- subject_position: where the center of the main subject sits across the width of the frame.
+- background_detail: look at the area behind the main subject. "sharp" when small details have clear edges, "slightly_soft" when shapes are readable but softened, "strongly_blurred" when small details melt into soft shapes, "plain_flat" for an empty single-color backdrop.
+- arrangement: up to 20 words about how elements are placed in the frame and how much space they take. Call them "main subject", "secondary subjects", "foreground", "background".
+
+Light:
+- brightness: the overall tonal key of the whole image.
+- rim_light: true when a bright edge of light outlines the subject.
+- light_and_mood: up to 20 words about shadows, glow, atmosphere haze, and the emotional tone created by light and color.
+
+In style_notes, arrangement, and light_and_mood, never name a person, animal, object, or place. Do not mention lamps, windows, or any visible light source.

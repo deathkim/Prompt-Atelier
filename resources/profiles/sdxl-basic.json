@@ -1,0 +1,243 @@
+{
+  "format": "prompt-atelier/profile",
+  "schema_version": 1,
+  "id": "sdxl-basic",
+  "name": "SDXL",
+  "family": "SDXL",
+  "graph": {
+    "checkpoint": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": {
+        "ckpt_name": "SDXL\\ilustmix_v111.safetensors"
+      },
+      "_meta": {
+        "title": "체크포인트"
+      }
+    },
+    "clipskip": {
+      "class_type": "CLIPSetLastLayer",
+      "inputs": {
+        "clip": [
+          "checkpoint",
+          1
+        ],
+        "stop_at_clip_layer": -2
+      },
+      "_meta": {
+        "title": "CLIP skip"
+      }
+    },
+    "positive": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "clip": [
+          "clipskip",
+          0
+        ],
+        "text": ""
+      },
+      "_meta": {
+        "title": "긍정"
+      }
+    },
+    "negative": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "clip": [
+          "clipskip",
+          0
+        ],
+        "text": ""
+      },
+      "_meta": {
+        "title": "부정"
+      }
+    },
+    "sampler": {
+      "class_type": "KSampler",
+      "inputs": {
+        "model": [
+          "checkpoint",
+          0
+        ],
+        "positive": [
+          "positive",
+          0
+        ],
+        "negative": [
+          "negative",
+          0
+        ],
+        "latent_image": [
+          "latent",
+          0
+        ],
+        "seed": 0,
+        "steps": 28,
+        "cfg": 5.5,
+        "sampler_name": "euler_ancestral",
+        "scheduler": "normal",
+        "denoise": 1.0
+      },
+      "_meta": {
+        "title": "샘플러"
+      }
+    },
+    "latent": {
+      "class_type": "EmptyLatentImage",
+      "inputs": {
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1
+      },
+      "_meta": {
+        "title": "크기"
+      }
+    },
+    "decode": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "sampler",
+          0
+        ],
+        "vae": [
+          "checkpoint",
+          2
+        ]
+      },
+      "_meta": {
+        "title": "디코드"
+      }
+    },
+    "save": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "images": [
+          "decode",
+          0
+        ],
+        "filename_prefix": "PromptAtelier/unassigned"
+      },
+      "_meta": {
+        "title": "저장"
+      }
+    }
+  },
+  "bindings": {
+    "positive": [
+      [
+        "positive",
+        "text"
+      ]
+    ],
+    "seed": [
+      [
+        "sampler",
+        "seed"
+      ]
+    ],
+    "steps": [
+      [
+        "sampler",
+        "steps"
+      ]
+    ],
+    "cfg": [
+      [
+        "sampler",
+        "cfg"
+      ]
+    ],
+    "sampler": [
+      [
+        "sampler",
+        "sampler_name"
+      ]
+    ],
+    "scheduler": [
+      [
+        "sampler",
+        "scheduler"
+      ]
+    ],
+    "width": [
+      [
+        "latent",
+        "width"
+      ]
+    ],
+    "height": [
+      [
+        "latent",
+        "height"
+      ]
+    ],
+    "filename_prefix": [
+      [
+        "save",
+        "filename_prefix"
+      ]
+    ],
+    "negative": [
+      [
+        "negative",
+        "text"
+      ]
+    ],
+    "model": [
+      [
+        "checkpoint",
+        "ckpt_name"
+      ]
+    ],
+    "clip_skip": [
+      [
+        "clipskip",
+        "stop_at_clip_layer"
+      ]
+    ]
+  },
+  "models": {
+    "node": "CheckpointLoaderSimple",
+    "input": "ckpt_name",
+    "folder": "SDXL"
+  },
+  "base_models": ["SDXL 0.9", "SDXL 1.0", "SDXL 1.0 LCM", "SDXL Distilled", "SDXL Turbo", "SDXL Lightning", "SDXL Hyper", "Pony", "Illustrious", "NoobAI"],
+  "lora": {
+    "mode": "model_clip",
+    "folder": "SDXL",
+    "exclude_folders": [],
+    "model_source": [
+      "checkpoint",
+      0
+    ],
+    "clip_source": [
+      "checkpoint",
+      1
+    ]
+  },
+  "defaults": {
+    "model": "Illustrious\\ilustmix_v111.safetensors",
+    "width": 1024,
+    "height": 1024,
+    "steps": 28,
+    "cfg": 5.5,
+    "sampler": "euler_ancestral",
+    "scheduler": "normal",
+    "clip_skip": -2
+  },
+  "prompt": {
+    "positive_prefix": "",
+    "negative_default": "worst quality, low quality, blurry, watermark, text",
+    "negative_supported": true,
+    "style": "tags"
+  },
+  "notes": [
+    "SDXL 체크포인트는 계열(Illustrious·Pony·실사)마다 권장 설정과 품질 태그가 다릅니다. 기본값은 시작용입니다.",
+    "VAE는 체크포인트에 들어 있는 것을 사용합니다.",
+    "LCM·Lightning 같은 가속 LoRA를 쓰면 스텝과 CFG를 따로 맞춰 주세요."
+  ],
+  "resolution": {"official": [["1:1", 1024, 1024], ["3:4", 896, 1152], ["4:3", 1152, 896], ["2:3", 832, 1216], ["3:2", 1216, 832], ["9:16", 768, 1344], ["16:9", 1344, 768]], "megapixels": [0.9, 1.1], "source": "https://arxiv.org/pdf/2307.01952"},
+  "fallback_models": ["SDXL\\sd_xl_base_1.0.safetensors"]
+}

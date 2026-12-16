@@ -1,0 +1,66 @@
+{
+  "format": "prompt-atelier/catalog",
+  "schema_version": 1,
+  "id": "upscale",
+  "title": "catalog.title.upscale",
+  "order": 4,
+  "files": [
+    {
+      "id": "seedvr2-3b",
+      "name": "SeedVR2 3B (int8)",
+      "role": "required",
+      "kind": "diffusion_models",
+      "file": "SeedVR2/seedvr2_3b_int8_convrot.safetensors",
+      "aliases": [],
+      "repo": "Comfy-Org/SeedVR2",
+      "revision": "a31b4bb015e3c4c5e0f518cfbe071c808e3929ce",
+      "path": "diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+      "size": 3458259704,
+      "sha256": "c3dec8bcc5916843a8a858572970597462e1f2dc598d6dfd818f6cd40f53a157",
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "non_commercial": false
+      }
+    },
+    {
+      "id": "seedvr2-vae",
+      "name": "SeedVR2 VAE",
+      "role": "required",
+      "kind": "vae",
+      "file": "SeedVR2/seedvr2_ema_vae_fp16.safetensors",
+      "aliases": [
+        "seedvr2_ema_vae_fp16.safetensors"
+      ],
+      "repo": "Comfy-Org/SeedVR2",
+      "revision": "a31b4bb015e3c4c5e0f518cfbe071c808e3929ce",
+      "path": "vae/seedvr2_ema_vae_fp16.safetensors",
+      "size": 501324814,
+      "sha256": "20678548f420d98d26f11442d3528f8b8c94e57ee046ef93dbb7633da8612ca1",
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "non_commercial": false
+      }
+    },
+    {
+      "id": "realesrgan-x4",
+      "name": "RealESRGAN x4plus",
+      "role": "required",
+      "kind": "upscale_models",
+      "file": "RealESRGAN_x4plus.safetensors",
+      "aliases": [],
+      "repo": "Comfy-Org/Real-ESRGAN",
+      "revision": "5fd49b7b278836f48af63ecd314d0f98ab336105",
+      "path": "RealESRGAN_x4plus.safetensors",
+      "size": 66857836,
+      "sha256": "37f9a931c215f040aa6d50f711f2cb115f713c46df1d0d6469a8bd7bfe9a60bb",
+      "license": {
+        "name": "BSD-3-Clause",
+        "url": "https://huggingface.co/Comfy-Org/Real-ESRGAN/blob/5fd49b7b278836f48af63ecd314d0f98ab336105/README.md",
+        "non_commercial": false
+      },
+      "note_key": "catalog.note.realesrgan"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+Translate the image generation prompt below into English.
+Translate only the parts written in Korean, Japanese or Chinese. Keep English text, tags, weights such as (tag:1.2), parentheses, commas and line breaks exactly as they are. Keep text inside quotation marks in its original language. Do not add, remove or soften any detail.
+Return one JSON object with the single string key "translation". Output the JSON object only.

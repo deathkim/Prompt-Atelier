@@ -1,0 +1,155 @@
+{
+  "type": "object",
+  "properties": {
+    "medium": {
+      "type": "string",
+      "enum": [
+        "photograph",
+        "anime_illustration",
+        "cartoon_illustration",
+        "painting",
+        "3d_render",
+        "pixel_art"
+      ]
+    },
+    "outline": {
+      "type": "string",
+      "enum": [
+        "none",
+        "thin",
+        "bold"
+      ]
+    },
+    "coloring": {
+      "type": "string",
+      "enum": [
+        "photographic",
+        "flat",
+        "cel_shading",
+        "soft_gradient",
+        "brush_strokes",
+        "watercolor",
+        "pixel_blocks"
+      ]
+    },
+    "proportions": {
+      "type": "string",
+      "enum": [
+        "realistic",
+        "stylized",
+        "chibi",
+        "no_characters"
+      ]
+    },
+    "style_notes": {
+      "type": "string"
+    },
+    "shot_size": {
+      "type": "string",
+      "enum": [
+        "close_up",
+        "chest_up",
+        "waist_up",
+        "knees_up",
+        "full_body",
+        "wide_scene"
+      ]
+    },
+    "view_angle": {
+      "type": "string",
+      "enum": [
+        "front",
+        "three_quarter",
+        "side",
+        "back"
+      ]
+    },
+    "camera_height": {
+      "type": "string",
+      "enum": [
+        "low",
+        "eye_level",
+        "high"
+      ]
+    },
+    "subject_position": {
+      "type": "string",
+      "enum": [
+        "left",
+        "center",
+        "right"
+      ]
+    },
+    "background_detail": {
+      "type": "string",
+      "enum": [
+        "sharp",
+        "slightly_soft",
+        "strongly_blurred",
+        "plain_flat"
+      ]
+    },
+    "arrangement": {
+      "type": "string"
+    },
+    "brightness": {
+      "type": "string",
+      "enum": [
+        "bright",
+        "medium",
+        "dark"
+      ]
+    },
+    "color_temperature": {
+      "type": "string",
+      "enum": [
+        "warm",
+        "neutral",
+        "cool"
+      ]
+    },
+    "contrast": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "light_direction": {
+      "type": "string",
+      "enum": [
+        "front",
+        "side",
+        "back",
+        "top",
+        "even"
+      ]
+    },
+    "rim_light": {
+      "type": "boolean"
+    },
+    "light_and_mood": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "medium",
+    "outline",
+    "coloring",
+    "proportions",
+    "style_notes",
+    "shot_size",
+    "view_angle",
+    "camera_height",
+    "subject_position",
+    "background_detail",
+    "arrangement",
+    "brightness",
+    "color_temperature",
+    "contrast",
+    "light_direction",
+    "rim_light",
+    "light_and_mood"
+  ]
+}

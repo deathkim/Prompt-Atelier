@@ -1,0 +1,84 @@
+{
+  "format": "prompt-atelier/catalog",
+  "schema_version": 1,
+  "id": "anima",
+  "title": "Anima",
+  "order": 2,
+  "files": [
+    {
+      "id": "anima-base",
+      "name": "Anima base 1.0",
+      "role": "required",
+      "kind": "diffusion_models",
+      "file": "Anima/anima-base-v1.0.safetensors",
+      "aliases": [],
+      "repo": "circlestone-labs/Anima",
+      "revision": "6e0b2da2112573380abfb6a1435a60a994b254f2",
+      "path": "split_files/diffusion_models/anima-base-v1.0.safetensors",
+      "size": 4182218328,
+      "sha256": "bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e",
+      "license": {
+        "name": "CircleStone Labs Non-Commercial License",
+        "url": "https://huggingface.co/circlestone-labs/Anima/blob/6e0b2da2112573380abfb6a1435a60a994b254f2/LICENSE.md",
+        "non_commercial": true
+      },
+      "note_key": "catalog.note.anima_base"
+    },
+    {
+      "id": "anima-qwen3",
+      "name": "Qwen3 0.6B text encoder",
+      "role": "required",
+      "kind": "text_encoders",
+      "file": "Anima/qwen_3_06b_base.safetensors",
+      "aliases": [],
+      "repo": "circlestone-labs/Anima",
+      "revision": "6e0b2da2112573380abfb6a1435a60a994b254f2",
+      "path": "split_files/text_encoders/qwen_3_06b_base.safetensors",
+      "size": 1192135096,
+      "sha256": "cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba",
+      "license": {
+        "name": "CircleStone Labs Non-Commercial License",
+        "url": "https://huggingface.co/circlestone-labs/Anima/blob/6e0b2da2112573380abfb6a1435a60a994b254f2/LICENSE.md",
+        "non_commercial": true
+      }
+    },
+    {
+      "id": "anima-aesthetic",
+      "name": "Anima aesthetic 1.1",
+      "role": "variant",
+      "kind": "diffusion_models",
+      "file": "Anima/anima-aesthetic-v1.1.safetensors",
+      "aliases": [],
+      "repo": "circlestone-labs/Anima",
+      "revision": "6e0b2da2112573380abfb6a1435a60a994b254f2",
+      "path": "split_files/diffusion_models/anima-aesthetic-v1.1.safetensors",
+      "size": 4182230656,
+      "sha256": "3c1868387a3a1ff504bbb87c33678321965ead381fcf87afbd0264daa600c082",
+      "license": {
+        "name": "CircleStone Labs Non-Commercial License",
+        "url": "https://huggingface.co/circlestone-labs/Anima/blob/6e0b2da2112573380abfb6a1435a60a994b254f2/LICENSE.md",
+        "non_commercial": true
+      },
+      "note_key": "catalog.note.anima_aesthetic"
+    },
+    {
+      "id": "anima-turbo",
+      "name": "Anima turbo 1.1",
+      "role": "variant",
+      "kind": "diffusion_models",
+      "file": "Anima/anima-turbo-v1.1.safetensors",
+      "aliases": [],
+      "repo": "circlestone-labs/Anima",
+      "revision": "6e0b2da2112573380abfb6a1435a60a994b254f2",
+      "path": "split_files/diffusion_models/anima-turbo-v1.1.safetensors",
+      "size": 4182230656,
+      "sha256": "fba11953276b57edf59d1dc4f1857ac05aa079c56f982b4d7c20298d57d3f7eb",
+      "license": {
+        "name": "CircleStone Labs Non-Commercial License",
+        "url": "https://huggingface.co/circlestone-labs/Anima/blob/6e0b2da2112573380abfb6a1435a60a994b254f2/LICENSE.md",
+        "non_commercial": true
+      },
+      "note_key": "catalog.note.anima_turbo"
+    }
+  ]
+}

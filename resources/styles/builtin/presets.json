@@ -1,0 +1,350 @@
+{
+  "format": "prompt-atelier/style-pack",
+  "schema_version": 1,
+  "source": "ComfyUI 노드 krea2_style_preview의 화풍 프리셋 (타일 질감 문구는 제외)",
+  "presets": [
+    {
+      "key": "101",
+      "category": "photo",
+      "name": "실사 사진",
+      "style": "Real photograph, not a drawing or painting. True-to-life proportions, natural skin texture with visible pores, realistic fabric and materials, sharp focus, subtle film grain, full-frame camera with a 50mm lens.",
+      "lighting": "Soft natural light, accurate color."
+    },
+    {
+      "key": "102",
+      "category": "photo",
+      "name": "시네마틱 영화 장면",
+      "style": "Cinematic film still from a live-action movie, 2.39:1 anamorphic look with black letterbox bars at top and bottom, visible film grain.",
+      "lighting": "Strong teal shadows and orange skin tones, dramatic low-key contrast, horizontal lens flare, heavy atmospheric haze."
+    },
+    {
+      "key": "103",
+      "category": "photo",
+      "name": "필름 사진",
+      "style": "Vintage 35mm analog film photograph from the 1990s, heavy visible film grain, slightly soft focus.",
+      "lighting": "Strong warm yellow-orange color cast, faded milky blacks, red halation glow around highlights, soft light leak at the edge, dark vignette."
+    },
+    {
+      "key": "104",
+      "category": "photo",
+      "name": "스튜디오 조명",
+      "style": "Studio portrait photograph, crisp high detail.",
+      "lighting": "Dramatic controlled lighting, strong single key light from one side, deep sculpted shadows, glowing edge rim light separating the subject, darkened background falloff, no lighting equipment visible in frame."
+    },
+    {
+      "key": "105",
+      "category": "photo",
+      "name": "흑백 사진",
+      "style": "Black-and-white monochrome photograph, fully desaturated with no color at all, every color rendered only as shades of gray, visible silver gelatin film grain, classic documentary street photography.",
+      "lighting": "Deep inky blacks and bright whites, strong contrast."
+    },
+    {
+      "key": "201",
+      "category": "anime",
+      "name": "애니풍",
+      "style": "Clean anime illustration, crisp confident line art, smooth two-tone cel shading, large expressive anime eyes with glossy highlights, flat color fills, high-quality anime key visual finish.",
+      "lighting": "Vibrant colors with soft gradients."
+    },
+    {
+      "key": "202",
+      "category": "anime",
+      "name": "반실사풍",
+      "style": "Semi-realistic digital painting, realistic anatomy and proportions with refined stylized features, soft painterly shading, smooth luminous skin, detailed hair strands and eyes, polished concept-art finish, halfway between anime and photograph."
+    },
+    {
+      "key": "203",
+      "category": "anime",
+      "name": "웹툰",
+      "style": "Korean webtoon illustration, clean uniform digital ink outlines, soft cel shading with airbrushed gradients, expressive stylized faces, polished full-color digital comic finish.",
+      "lighting": "Bright pastel and vivid colors."
+    },
+    {
+      "key": "204",
+      "category": "anime",
+      "name": "픽시브체 일러스트",
+      "style": "Highly polished digital anime illustration, intricate painterly rendering, glossy layered hair with many highlights, jewel-like detailed eyes with complex reflections, delicate thin line art.",
+      "lighting": "Luminous glowing light with lens bloom and sparkles, dense floating light particles and petals, dreamy pastel-tinted saturated colors."
+    },
+    {
+      "key": "205",
+      "category": "anime",
+      "name": "수작업 애니 영화",
+      "style": "Hand-painted traditional Japanese animated feature film look, lush detailed watercolor-gouache background paintings, characters with simple clean outlines and flat cel colors, rounded gentle faces with small eyes, nostalgic peaceful countryside atmosphere.",
+      "lighting": "Soft natural summer light."
+    },
+    {
+      "key": "206",
+      "category": "anime",
+      "name": "90년대 레트로 애니",
+      "style": "Screenshot of a 1990s anime TV broadcast, hand-inked cel animation, sharp angular face shapes and pointed chins, large glossy eyes with heavy shading, flat cel colors, 4:3 low-resolution VHS look with color bleeding, scan lines and soft blur.",
+      "lighting": "Muted desaturated vintage palette with magenta tint, hard two-tone shadows."
+    },
+    {
+      "key": "207",
+      "category": "anime",
+      "name": "흑백 망가",
+      "style": "Black-and-white manga page, monochrome only with no color at all, pure black ink lines on white paper, gray screentone dot patterns for all shading, solid black fills, dynamic speed lines, printed Japanese comic book page look."
+    },
+    {
+      "key": "208",
+      "category": "anime",
+      "name": "카툰체",
+      "style": "Western cartoon style, bold rounded outlines, simplified exaggerated shapes, minimal shading, playful expressive acting, clean animated TV series look.",
+      "lighting": "Flat bright colors."
+    },
+    {
+      "key": "209",
+      "category": "anime",
+      "name": "데포르메 (치비)",
+      "style": "Chibi super-deformed style, cute proportions with a big head and a small body, round simplified features, large sparkling eyes, clean thick outlines, adorable mascot look.",
+      "lighting": "Soft pastel colors."
+    },
+    {
+      "key": "301",
+      "category": "illust",
+      "name": "디지털 일러스트",
+      "style": "Polished digital illustration, clean edges, smooth soft shading, fine detail, professional concept-art finish.",
+      "lighting": "Rich harmonious color palette, dramatic lighting."
+    },
+    {
+      "key": "302",
+      "category": "illust",
+      "name": "판타지 아트",
+      "style": "Epic high-fantasy digital painting, painterly concept art brushwork, dramatic sky, heroic storybook mood, detailed book-cover illustration quality, the subject's clothing unchanged.",
+      "lighting": "Magical glowing light sources and sparkling motes, rich jewel-tone colors."
+    },
+    {
+      "key": "303",
+      "category": "illust",
+      "name": "다크 판타지",
+      "style": "Dark fantasy oil painting, grim gothic atmosphere, rough textured brushwork, fog and smoke, ominous brooding mood, painterly not photographic.",
+      "lighting": "Heavy black shadows with a single cold rim light, desaturated ash-gray and muddy brown palette with blood-crimson accents."
+    },
+    {
+      "key": "304",
+      "category": "illust",
+      "name": "사이버펑크",
+      "style": "Cyberpunk neon style, reflective wet surfaces, intricate high-tech details, sleek futuristic digital art.",
+      "lighting": "Glowing magenta and cyan neon light, holographic glow, high-contrast deep shadows."
+    },
+    {
+      "key": "305",
+      "category": "illust",
+      "name": "평면 벡터",
+      "style": "Flat vector illustration, clean geometric shapes, solid color fills without gradients, minimal detail, crisp sharp edges, modern graphic design look.",
+      "lighting": "Limited harmonious palette."
+    },
+    {
+      "key": "306",
+      "category": "illust",
+      "name": "픽셀 아트",
+      "style": "Pixel art, 16-bit retro video game style, visible square pixels, clean dithering, crisp hard edges, no anti-aliasing.",
+      "lighting": "Limited color palette."
+    },
+    {
+      "key": "307",
+      "category": "illust",
+      "name": "팝아트",
+      "style": "1960s pop art screen print, large visible Ben-Day halftone dots across skin and surfaces, thick black outlines, graphic poster look, mass-produced print aesthetic.",
+      "lighting": "Flat bold primary colors of red, yellow and blue, high contrast."
+    },
+    {
+      "key": "308",
+      "category": "illust",
+      "name": "선전 포스터",
+      "style": "Vintage propaganda poster style, bold heroic composition with strong diagonals, large simplified graphic shapes, worn aged paper.",
+      "lighting": "Limited palette of red, cream and black, flat screen-printed colors."
+    },
+    {
+      "key": "309",
+      "category": "illust",
+      "name": "사회주의 리얼리즘",
+      "style": "Socialist realism propaganda oil painting, idealized heroic monumental figures seen from a low angle, strong confident pose, broad visible academic brushstrokes, grand celebratory mural-like composition.",
+      "lighting": "Warm golden optimistic light, bold flat red banners and sky."
+    },
+    {
+      "key": "310",
+      "category": "illust",
+      "name": "아르누보",
+      "style": "Art Nouveau illustration, elegant flowing organic lines, decorative floral ornaments and borders, graceful stylized figures, vintage lithograph print.",
+      "lighting": "Flat muted pastel colors with gold accents."
+    },
+    {
+      "key": "311",
+      "category": "illust",
+      "name": "동화책 일러스트",
+      "style": "Children's storybook illustration, soft hand-painted gouache and colored pencil textures, gentle rounded shapes, cozy whimsical atmosphere.",
+      "lighting": "Warm cheerful colors."
+    },
+    {
+      "key": "312",
+      "category": "illust",
+      "name": "미국 코믹북",
+      "style": "American superhero comic book art, bold black ink outlines with heavy spot blacks, halftone dot shading, printed comic panel look.",
+      "lighting": "Dramatic inked shadows, saturated primary colors."
+    },
+    {
+      "key": "313",
+      "category": "illust",
+      "name": "아이소메트릭",
+      "style": "Isometric 3D illustration, 30-degree isometric angle viewed from above, the whole scene as a small floating diorama block, clean geometric shapes, crisp vector-like edges.",
+      "lighting": "Bright friendly colors, soft gradients."
+    },
+    {
+      "key": "314",
+      "category": "illust",
+      "name": "신스웨이브",
+      "style": "1980s synthwave retro-futuristic art, neon grid lines, chrome highlights, nostalgic retro poster aesthetic.",
+      "lighting": "Glowing neon magenta and cyan, purple gradient sky, airbrushed glow."
+    },
+    {
+      "key": "315",
+      "category": "illust",
+      "name": "리소그래프",
+      "style": "Risograph print using flat spot inks, coarse grainy stippled ink texture everywhere, visible halftone dots, off-white recycled paper, indie zine print.",
+      "lighting": "Only three spot inks: fluorescent pink, teal blue and yellow, no other colors, misaligned color layers with offset edges."
+    },
+    {
+      "key": "401",
+      "category": "art",
+      "name": "수채화",
+      "style": "Delicate watercolor painting on cold-press paper, soft translucent washes, wet-on-wet color bleeding, blooming edges, light pencil underdrawing, visible paper grain.",
+      "lighting": "Airy luminous whites."
+    },
+    {
+      "key": "402",
+      "category": "art",
+      "name": "유화",
+      "style": "Classical oil painting on canvas, visible loaded brushstrokes, thick impasto highlights, layered glazing depth, woven canvas texture, academic realism.",
+      "lighting": "Rich blended colors, warm varnished glow."
+    },
+    {
+      "key": "403",
+      "category": "art",
+      "name": "연필 스케치",
+      "style": "Graphite pencil sketch on white paper, monochrome gray pencil only with no color at all, every color rendered as gray pencil tones, visible hatching and cross-hatching strokes, smudged soft shading, loose construction lines, unfinished sketchbook drawing look."
+    },
+    {
+      "key": "404",
+      "category": "art",
+      "name": "펜 잉크",
+      "style": "Black ink pen drawing on white paper, monochrome black lines only with no color fills, every color rendered as black ink, all shading done with fine hatching, cross-hatching and stippling, crisp etching-like illustration.",
+      "lighting": "High contrast."
+    },
+    {
+      "key": "405",
+      "category": "art",
+      "name": "파스텔",
+      "style": "Soft chalk pastel drawing on rough gray-brown tinted paper, matte powdery pigment with coarse grainy strokes, the paper color showing through gaps everywhere, smudged finger-blended edges, no glossy paint, no brushstrokes, loose sketchy outlines and unfinished edges."
+    },
+    {
+      "key": "406",
+      "category": "art",
+      "name": "인상파",
+      "style": "French Impressionist plein-air oil painting, thick dabs of pure unmixed color placed side by side, short broken visible brushstrokes everywhere, no sharp details or outlines, soft blurry painterly forms, canvas texture.",
+      "lighting": "Shimmering dappled sunlight with colorful shadows."
+    },
+    {
+      "key": "407",
+      "category": "art",
+      "name": "수묵화",
+      "style": "Traditional East Asian ink wash painting on rice paper, monochrome black ink only with no color, all forms painted with flowing expressive brushstrokes in varied gray ink tones, wet ink bleeding and dry brush texture, large areas of empty blank paper, minimalist calm poetic composition."
+    },
+    {
+      "key": "408",
+      "category": "art",
+      "name": "민화",
+      "style": "Joseon dynasty Korean folk painting minhwa, flat two-dimensional composition without perspective, thick black outlines, decorative stylized clouds, rocks and peony flowers, naive charming faces, aged yellowed hanji paper with faded pigment.",
+      "lighting": "Flat bright mineral pigments in red, blue, yellow and green."
+    },
+    {
+      "key": "409",
+      "category": "art",
+      "name": "우키요에",
+      "style": "Japanese ukiyo-e woodblock print, bold flowing outlines, flat areas of color, subtle wood grain texture, decorative patterned clothing, Edo-period print style.",
+      "lighting": "Traditional indigo and vermilion palette."
+    },
+    {
+      "key": "410",
+      "category": "art",
+      "name": "동양 채색화 (공필화)",
+      "style": "Traditional Chinese gongbi painting on aged silk, meticulous fine ink outlines, flat elegant figures without shading or perspective, delicate flowing robes and ornamental patterns, pale beige silk background with empty space, classical court painting.",
+      "lighting": "Soft translucent layered mineral colors."
+    },
+    {
+      "key": "411",
+      "category": "art",
+      "name": "리노컷 판화",
+      "style": "Linocut relief print, bold carved black lines and chunky gouged textures, rough uneven ink coverage, handmade printmaking look.",
+      "lighting": "Limited palette of two or three flat ink colors on cream paper."
+    },
+    {
+      "key": "412",
+      "category": "art",
+      "name": "스테인드글라스",
+      "style": "Stained glass window artwork, the entire image made of colored glass pieces separated by thick black lead lines, flat segmented shapes, cathedral window look.",
+      "lighting": "Translucent jewel-toned glass with light glowing through."
+    },
+    {
+      "key": "413",
+      "category": "art",
+      "name": "모자이크",
+      "style": "Ancient mosaic artwork, the entire image built from small square stone and glass tesserae tiles with visible grout lines, Roman floor mosaic look.",
+      "lighting": "Limited earthy palette with gold accents."
+    },
+    {
+      "key": "414",
+      "category": "art",
+      "name": "크레용 아동화",
+      "style": "Child's crayon drawing, waxy crayon strokes on white paper, wobbly naive outlines, simple stick-like proportions, uneven coloring that goes outside the lines, playful innocent kindergarten art."
+    },
+    {
+      "key": "501",
+      "category": "3d",
+      "name": "3D 애니메이션 렌더",
+      "style": "High-quality stylized 3D animation render, appealing character design, smooth subsurface-scattering skin, clean modeled surfaces, feature-film CGI quality.",
+      "lighting": "Soft global illumination, studio lighting."
+    },
+    {
+      "key": "502",
+      "category": "3d",
+      "name": "PVC 피규어",
+      "style": "Anime PVC figure product photo, glossy painted plastic surfaces, smooth sculpted details, crisp paint edges, displayed on a clear round base, shallow depth of field.",
+      "lighting": "Studio product lighting."
+    },
+    {
+      "key": "503",
+      "category": "3d",
+      "name": "플라스틱 장난감",
+      "style": "Plastic toy figure, chunky simplified shapes, shiny injection-molded plastic, visible mold seams, toy product photography.",
+      "lighting": "Bright solid colors, soft lighting."
+    },
+    {
+      "key": "504",
+      "category": "3d",
+      "name": "클레이메이션",
+      "style": "Stop-motion claymation still, every character and object sculpted from soft matte plasticine clay, visible fingerprints and thumb marks, chunky simplified rounded shapes, lumpy handmade textures, miniature handcrafted set.",
+      "lighting": "Warm practical studio lighting."
+    },
+    {
+      "key": "505",
+      "category": "3d",
+      "name": "미니어처 디오라마",
+      "style": "Miniature diorama, tilt-shift photograph, tiny handcrafted scale-model details, narrow focus band with blurred top and bottom, toy-like world.",
+      "lighting": "Bright saturated colors."
+    },
+    {
+      "key": "506",
+      "category": "3d",
+      "name": "종이 공예",
+      "style": "Layered paper cut craft art, every element cut from colored cardstock paper, stacked paper layers, visible paper edges and fibers, handmade papercraft diorama.",
+      "lighting": "Soft drop shadows creating depth."
+    },
+    {
+      "key": "507",
+      "category": "3d",
+      "name": "펠트 인형",
+      "style": "Needle-felted wool craft figures, every surface covered in fuzzy wool fibers with stray hairs, soft lumpy handmade forms, tiny black bead eyes, stitched details, macro photography of a felt miniature scene with shallow focus."
+    }
+  ]
+}
